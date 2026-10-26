@@ -188,6 +188,53 @@
   # À blanc (--check), l'unité n'est pas encore déposée : pas d'erreur pour autant.
   ignore_errors: "{{ ansible_check_mode }}"
 
+- name: Déposer le garde-fou du planificateur
+  ansible.builtin.template:
+    src: waf-planificateur.sh.j2
+    dest: /usr/local/sbin/waf-planificateur
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Déclarer le service et la minuterie du garde-fou du planificateur
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/waf-planificateur.{{ item.extension }}"
+    content: "{{ item.contenu }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - extension: service
+      contenu: |
+        # Géré par Ansible (rôle waf)
+        [Unit]
+        Description=Relancer le planificateur de BunkerWeb resté avec sa base en lecture seule
+        After=docker.service
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/local/sbin/waf-planificateur
+    - extension: timer
+      contenu: |
+        # Géré par Ansible (rôle waf)
+        [Unit]
+        Description=Vérifier le planificateur de BunkerWeb toutes les 10 minutes
+        [Timer]
+        OnBootSec=10min
+        OnUnitActiveSec=10min
+        [Install]
+        WantedBy=timers.target
+  loop_control:
+    label: "waf-planificateur.{{ item.extension }}"
+  register: waf_planificateur_unites
+
+- name: Activer la minuterie du garde-fou du planificateur
+  ansible.builtin.systemd_service:
+    name: waf-planificateur.timer
+    state: started
+    enabled: true
+    daemon_reload: "{{ waf_planificateur_unites is changed }}"
+  ignore_errors: "{{ ansible_check_mode }}"
+
 - name: Attendre que CrowdSec ait installé ses composants
   ansible.builtin.command: >-
     docker exec waf-bunkerweb-1 sh -c

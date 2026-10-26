@@ -1,3 +1,5 @@
+{# image.extractEmbedded : les RAW partent de l'aperçu JPEG intégré au fichier ; libraw ne sait pas lire les DNG
+   ProRAW récents des iPhone (« Unsupported file format or not RAW file » : 12 photos sans miniature, 26/10). #}
 {{ {
   'server': {'externalDomain': immich_url, 'publicUsers': false},
   'passwordLogin': {'enabled': false},
@@ -19,5 +21,6 @@
     'defaultStorageQuota': immich_quota_defaut,
     'mobileOverrideEnabled': false
   },
-  'newVersionCheck': {'enabled': false}
+  'newVersionCheck': {'enabled': false},
+  'image': {'extractEmbedded': true}
 } | combine({'ffmpeg': {'accel': 'nvenc', 'accelDecode': true}} if immich_gpu_nvidia else {}) | to_nice_json }}

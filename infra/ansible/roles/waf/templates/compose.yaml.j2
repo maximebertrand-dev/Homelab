@@ -24,6 +24,10 @@ services:
       USE_BUNKERNET: "no"
       SEND_ANONYMOUS_REPORT: "no"
       USE_CROWDSEC: "yes"
+      # Mode « stream » : le module garde les décisions en mémoire et les rafraîchit toutes les 10 s, au lieu
+      # d'interroger l'API locale à chaque requête (mode « live », délai 1 s : 211 échecs en 48 h les nuits de
+      # sauvegarde, 24-26/10, la requête passant alors sans contrôle).
+      CROWDSEC_MODE: "stream"
 
       MULTISITE: "yes"
       SERVER_NAME: "{{ waf_sites.keys() | map('regex_replace', '$', '.' ~ domaine_public) | join(' ') }}"

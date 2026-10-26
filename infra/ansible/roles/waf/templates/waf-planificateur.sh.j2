@@ -1,0 +1,13 @@
+#!/bin/sh
+# {{ ansible_managed }}
+# Le planificateur de BunkerWeb (1.6.15 à 1.6.17) passe sa base SQLite en lecture seule quand une écriture échoue
+# sous forte charge disque (nuits de sauvegarde : 16/10, 23/10, 26/10) et n'en sort plus sans changement de
+# configuration : listes, GeoIP et certificats ne sont plus mis à jour. S'il le signale encore dans les 10 dernières
+# minutes, on le relance (le service web n'est pas touché).
+set -eu
+conteneur=waf-bunkerweb-1
+docker ps -q --filter "name=^${conteneur}$" | grep -q . || exit 0
+n=$(docker logs --since 10m "$conteneur" 2>&1 | grep -c "Database is in read-only mode" || true)
+[ "$n" -ge 3 ] || exit 0
+echo "base du planificateur en lecture seule ($n messages en 10 min) : relance du planificateur" | logger -t waf-planificateur
+docker exec "$conteneur" supervisorctl restart scheduler 2>&1 | logger -t waf-planificateur
