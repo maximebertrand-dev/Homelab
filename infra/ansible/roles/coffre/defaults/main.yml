@@ -1,6 +1,6 @@
 # Coffre à secrets OpenBao (fork libre de HashiCorp Vault), installé depuis le paquet officiel.
-coffre_version: "2.7.1"
-coffre_sha256: aa5dd78f590a89256dffae7c7f8664b11e4380478da86454d8030020f6af0add
+coffre_version: "2.7.2"
+coffre_sha256: 42bd0890a8e2060e5f29410ea828ee047aa2de21028045731a0516d5a532928c
 coffre_nom: "vault.{{ domaine_interne }}"
 coffre_port: 8200
 
