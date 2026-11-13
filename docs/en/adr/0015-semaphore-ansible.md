@@ -2,11 +2,14 @@
 title: "ADR 0015: Semaphore UI to run Ansible from the homelab"
 description: An internal web interface, protected by SSO, runs the versioned playbooks; its access is restricted and verified.
 date: 2026-09-27
-status: accepté
+status: remplacé
 tags: [ansible, automation, sso, security]
 ---
 
 # ADR 0015: Semaphore UI to run Ansible from the homelab
+
+> **Removed on 13/11/2026**: Semaphore was deleted to give its memory back to useful services
+> ([ADR 0025](0025-allegement-memoire.md)). Playbooks run from the admin workstation again.
 
 ## Context
 

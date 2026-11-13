@@ -21,16 +21,16 @@ tags: [architecture]
 | Hyperviseur & stockage | Proxmox VE, ZFS RAIDZ2 |
 | Réseau & sécurité | OPNsense (virtualisé), VLAN, WireGuard, BunkerWeb (WAF), CrowdSec, Cloudflare (DNS, tunnel de la vitrine) |
 | Identité | LLDAP (annuaire), Authelia (SSO et double authentification), page des comptes (invitations sans mot de passe transmis) |
-| Provisionnement | OpenTofu (bpg/proxmox, opnsense, cloudflare), Ansible, lancé aussi depuis Semaphore UI |
+| Provisionnement | OpenTofu (bpg/proxmox, opnsense, cloudflare), Ansible (depuis le poste d'administration) |
 | Applications | Docker Compose dans des VM dédiées par zone |
-| Secrets | Coffre OpenBao (SSO, AppRole, audit), SOPS + age pour le démarrage |
+| Secrets | Coffre OpenBao (SSO, audit), SOPS + age pour le démarrage |
 | Observabilité | Prometheus, Alertmanager, NOC sur mesure, Grafana (interne), VictoriaLogs (journaux centralisés), ntfy (alertes sur téléphone), veille des connexions (adresses inconnues), sonde externe UptimeRobot |
-| Services d'infra | NetBox (source de vérité), Semaphore UI (lancement des playbooks) |
+| Services d'infra | Proxy interne (Traefik) ; NetBox et Semaphore retirés le 13/11/2026 ([ADR 0025](../adr/0025-allegement-memoire.md)) |
 
 Les choix structurants sont expliqués dans les ADR, en particulier l'[ADR 0010](../adr/0010-serveur-unique.md)
 (un seul serveur), l'[ADR 0008](../adr/0008-exposition-directe-waf.md) (publication des services),
-l'[ADR 0014](../adr/0014-supervision-noc.md) (supervision), l'[ADR 0015](../adr/0015-semaphore-ansible.md)
-(Semaphore), l'[ADR 0016](../adr/0016-coffre-openbao.md) (coffre à secrets), l'[ADR 0017](../adr/0017-invitations-page-comptes.md)
+l'[ADR 0014](../adr/0014-supervision-noc.md) (supervision), l'[ADR 0025](../adr/0025-allegement-memoire.md)
+(allègement de la plateforme), l'[ADR 0016](../adr/0016-coffre-openbao.md) (coffre à secrets), l'[ADR 0017](../adr/0017-invitations-page-comptes.md)
 (invitations et page des comptes), l'[ADR 0018](../adr/0018-droits-par-groupes-quotas.md) (droits par groupes et quotas),
 l'[ADR 0019](../adr/0019-sauvegardes-hors-site.md) (sauvegardes hors site) et l'[ADR 0020](../adr/0020-journaux-centralises.md)
 (journaux centralisés).

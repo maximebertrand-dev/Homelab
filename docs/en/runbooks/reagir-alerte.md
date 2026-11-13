@@ -42,8 +42,8 @@ first.
 | `CarteGraphiqueChaude` | `nvidia-smi -q -d TEMPERATURE,PERFORMANCE`; server airflow, dust, the card's fan |
 | `MemoireSaturee`, `ProcessusTuesFauteDeMemoire`, `ProcesseurSature` | `docker stats` to find the container; `journalctl -k \| grep -i oom`; revisit the VM's resources if it lasts |
 | `CertificatBientotExpire`, `CertificatExpireImminent` | Renewal logs (HTTP-01 on the WAF, DNS-01 on the internal proxy) |
-| `Sauvegarde…` | [Backup runbook](sauvegardes.md): on-demand check from Semaphore |
-| `MiseAJourEchouee`, `PaquetsSecuriteEnAttente`, `RedemarrageEnAttente` | The update's log on the machine; rerun from Semaphore ("Mettre à jour le parc") |
+| `Sauvegarde…` | [Backup runbook](sauvegardes.md): on-demand check (`verifier-sauvegarde.yml`) |
+| `MiseAJourEchouee`, `PaquetsSecuriteEnAttente`, `RedemarrageEnAttente` | The update's log on the machine; rerun with `mises-a-jour.yml` from the admin workstation |
 | `CourrielsEnEchec`, `CourrielsReleveImpossible` | The email relay's console (activity, bounces); check the domain's SPF, DKIM and DMARC |
 | `OutilInterneIndisponible`, `CibleDeCollecteInjoignable` | `docker compose ps` and the logs of the service concerned |
 | `JournauxNonRecus` | On the machine: `systemctl status systemd-journal-upload`; on the monitoring side: the VictoriaLogs container |

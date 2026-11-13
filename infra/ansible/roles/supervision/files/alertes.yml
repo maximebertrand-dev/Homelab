@@ -3,8 +3,14 @@
 groups:
   - name: disponibilite
     rules:
+      # Sauf les VM éteintes exprès : sans démarrage automatique et arrêtées (ex. VM allumée la nuit seulement).
       - alert: MachineInjoignable
-        expr: up{job="machines"} == 0
+        expr: >-
+          up{job="machines"} == 0
+          unless on (instance) label_replace(
+            pve_guest_info{type="qemu"} * on (id) group_left () (pve_onboot_status == 0)
+              * on (id) group_left () (pve_up == 0),
+            "instance", "$1", "name", "(.+)")
         for: 3m
         labels: { severite: critique }
         annotations:

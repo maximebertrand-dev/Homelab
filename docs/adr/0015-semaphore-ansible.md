@@ -2,11 +2,14 @@
 title: "ADR 0015 : Semaphore UI pour lancer Ansible depuis le homelab"
 description: Une interface web interne, protégée par le SSO, lance les playbooks versionnés ; ses accès sont limités et vérifiés.
 date: 2026-09-27
-status: accepté
+status: remplacé
 tags: [ansible, automatisation, sso, securite]
 ---
 
 # ADR 0015 : Semaphore UI pour lancer Ansible depuis le homelab
+
+> **Retiré le 13/11/2026** : Semaphore a été supprimé pour rendre sa mémoire aux services utiles
+> ([ADR 0025](0025-allegement-memoire.md)). Les playbooks se lancent de nouveau depuis le poste d'administration.
 
 ## Contexte
 

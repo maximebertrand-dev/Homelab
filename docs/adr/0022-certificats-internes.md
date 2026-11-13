@@ -8,6 +8,9 @@ tags: [securite, tls, pki, dns]
 
 # ADR 0022 : Autorité de certification interne et TLS vérifié sur les flux internes
 
+> **Mise à jour du 13/11/2026** : Semaphore retiré ([ADR 0025](0025-allegement-memoire.md)) ; le renouvellement
+> prévu par une tâche Semaphore se fera par Ansible depuis le poste d'administration (l'échéance reste surveillée).
+
 ## Contexte
 
 Tout ce qui arrive d'Internet est chiffré jusqu'au WAF, et les outils internes sont servis en HTTPS par le proxy interne

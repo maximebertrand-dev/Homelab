@@ -352,6 +352,43 @@
     - "('startup: ' ~ item.item.value) not in item.stdout"
   changed_when: true
 
+- name: Déclarer l'allumage à heure fixe des VM qui ne tournent que par moments
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/allumer-vm-{{ item.0.key }}.{{ item.1 }}"
+    content: |
+      # Géré par Ansible (rôle hyperviseur)
+      {% if item.1 == 'service' %}
+      [Unit]
+      Description=Allumer la VM {{ item.0.key }} (travail à heure fixe, elle s'éteint ensuite d'elle-même)
+      [Service]
+      Type=oneshot
+      ExecStart=/bin/sh -c 'qm status {{ item.0.key }} | grep -q running || qm start {{ item.0.key }}'
+      {% else %}
+      [Unit]
+      Description=Allumer la VM {{ item.0.key }} chaque jour à {{ item.0.value }}
+      [Timer]
+      OnCalendar=*-*-* {{ item.0.value }}:00 Europe/Paris
+      [Install]
+      WantedBy=timers.target
+      {% endif %}
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ hyperviseur_allumages | dict2items | product(['service', 'timer']) | list }}"
+  loop_control:
+    label: "allumer-vm-{{ item.0.key }}.{{ item.1 }}"
+  register: hyperviseur_allumages_unites
+
+- name: Activer l'allumage à heure fixe des VM
+  ansible.builtin.systemd_service:
+    name: "allumer-vm-{{ item.key }}.timer"
+    state: started
+    enabled: true
+    daemon_reload: "{{ hyperviseur_allumages_unites is changed }}"
+  loop: "{{ hyperviseur_allumages | dict2items }}"
+  loop_control:
+    label: "VM {{ item.key }} à {{ item.value }}"
+
 # iDRAC : l'IPMI sur le réseau (UDP 623) permet à tout appareil du réseau de la maison de récupérer l'empreinte
 # du mot de passe d'un compte (faiblesse du protocole RAKP). L'interface web et la console virtuelle suffisent.
 - name: Installer ipmitool (administration de l'iDRAC par l'interface interne du serveur)

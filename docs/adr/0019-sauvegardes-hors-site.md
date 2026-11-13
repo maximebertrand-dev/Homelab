@@ -8,6 +8,9 @@ tags: [sauvegarde, restic, zfs, securite]
 
 # ADR 0019 : Sauvegardes hors site chiffrées, ciblées sur ce qui est irremplaçable
 
+> **Mise à jour du 13/11/2026** : Semaphore retiré ([ADR 0025](0025-allegement-memoire.md)) ; le contrôle à la
+> demande se lance avec le playbook `verifier-sauvegarde.yml` depuis le poste d'administration.
+
 ## Contexte
 
 Le homelab tient sur un seul serveur ([ADR 0010](0010-serveur-unique.md)). Le RAIDZ2 protège contre la panne de

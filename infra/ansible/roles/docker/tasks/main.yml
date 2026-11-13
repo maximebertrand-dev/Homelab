@@ -24,7 +24,7 @@
       - docker-ce-cli
       - containerd.io
       - docker-compose-plugin
-      - docker-buildx-plugin   # construction d'images locales (Semaphore)
+      - docker-buildx-plugin   # construction d'images locales (veille, création)
     state: present
     update_cache: "{{ docker_sources.changed }}"
 

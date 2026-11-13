@@ -1,5 +1,5 @@
 # Collections utilisées par les rôles ; versions alignées sur celles du paquet Ansible 14.4 du poste d'admin
-# (et de l'image Semaphore), pour que la CI vérifie exactement ce qui est déployé.
+# pour que la CI vérifie exactement ce qui est déployé.
 collections:
   - name: community.general
     version: "13.4.0"

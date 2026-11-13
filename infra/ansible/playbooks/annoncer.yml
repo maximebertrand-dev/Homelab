@@ -5,7 +5,7 @@
 #       -e 'fin="2026-10-05 23:00"' -e 'message="Photos et drive indisponibles quelques minutes."' \
 #       [-e services=photos,drive] [-e envoi=apercu]
 #
-# Dans Semaphore : modèle « Annoncer une maintenance » (questionnaire). « \n » dans le message = saut de ligne.
+# « \n » dans le message = saut de ligne.
 # Aperçu d'abord (envoi=apercu) : rien n'est envoyé, le texte et les destinataires s'affichent.
 
 - name: Annoncer aux membres
@@ -39,7 +39,7 @@
       community.docker.docker_container_exec:
         container: identite-comptes-1
         argv: >-
-          {{ ['python3', '/app/publier.py', '--auteur', 'semaphore', 'annonce', '--type', type,
+          {{ ['python3', '/app/publier.py', '--auteur', 'ansible', 'annonce', '--type', type,
               '--titre', titre | trim, '--message', message, '--debut', debut | replace(' ', 'T'),
               '--fin', fin | replace(' ', 'T'), '--services', services | replace(' ', '')]
              + (['--oui'] if envoi == 'publier' else []) }}

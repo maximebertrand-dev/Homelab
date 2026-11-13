@@ -8,6 +8,9 @@ tags: [backup, restic, zfs, security]
 
 # ADR 0019: Encrypted off-site backups, focused on what cannot be replaced
 
+> **Update of 13/11/2026**: Semaphore removed ([ADR 0025](0025-allegement-memoire.md)); the on-demand check runs
+> with the `verifier-sauvegarde.yml` playbook from the admin workstation.
+
 ## Context
 
 The homelab runs on a single server ([ADR 0010](0010-serveur-unique.md)). RAIDZ2 protects against two disk failures,

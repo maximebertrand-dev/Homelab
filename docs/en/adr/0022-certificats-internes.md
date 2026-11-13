@@ -8,6 +8,9 @@ tags: [security, tls, pki, dns]
 
 # ADR 0022: An internal certificate authority and verified TLS on internal flows
 
+> **Update of 13/11/2026**: Semaphore removed ([ADR 0025](0025-allegement-memoire.md)); the renewal planned as a
+> Semaphore task will run through Ansible from the admin workstation (the expiry stays monitored).
+
 ## Context
 
 Everything that comes from the Internet is encrypted up to the WAF, and internal tools are served over HTTPS by the

@@ -8,6 +8,10 @@ tags: [security, updates, monitoring, semaphore]
 
 # ADR 0023: Fleet updates and security watch
 
+> **Update of 13/11/2026**: Semaphore removed ([ADR 0025](0025-allegement-memoire.md)). Announcements and fleet
+> updates run with the `annoncer.yml` and `mises-a-jour.yml` playbooks from the admin workstation; the request desk
+> of Semaphore's machine (point 5) went with it.
+
 ## Context
 
 The 29/09 audit found several overdue updates, discovered by chance:

@@ -148,6 +148,15 @@
   loop_control:
     label: "{{ item.cle.split()[-1] }} depuis {{ item.depuis }}"
 
+- name: Retirer les clés SSH révoquées
+  ansible.posix.authorized_key:
+    user: "{{ ansible_user }}"
+    key: "{{ item }}"
+    state: absent
+  loop: "{{ common_cles_retirees }}"
+  loop_control:
+    label: "{{ item.split()[-1] }}"
+
 - name: Limiter la taille des journaux système
   ansible.builtin.copy:
     dest: /etc/systemd/journald.conf.d/homelab.conf

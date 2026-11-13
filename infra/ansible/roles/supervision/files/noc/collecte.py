@@ -108,14 +108,20 @@ def machines(libelles):
     demarrage = par("instance", requete("time() - node_boot_time_seconds"))
     charge = par("instance", requete("node_load1"))
     coeurs = par("instance", requete('count by (instance) (node_cpu_seconds_total{mode="idle"})'))
+    # VM éteintes exprès (sans démarrage automatique et arrêtées) : affichées sans erreur.
+    eteintes = {m.get("name") for m, _ in requete(
+        'pve_guest_info{type="qemu"} * on (id) group_left () (pve_onboot_status == 0)'
+        ' * on (id) group_left () (pve_up == 0)')}
     liste = []
     for instance in sorted(joignable, key=lambda i: (libelles.get(i, {}).get("ordre", 99), i)):
         info = libelles.get(instance, {})
+        eteinte = joignable[instance] != 1 and instance in eteintes
         liste.append({
             "id": instance,
             "nom": instance,
-            "role": info.get("role", ""),
-            "ok": joignable[instance] == 1,
+            "role": info.get("role", "") + (" — éteinte (prévu)" if eteinte else ""),
+            "ok": joignable[instance] == 1 or eteinte,
+            "eteinte": eteinte,
             "processeur": arrondi(processeur.get(instance)),
             "memoire": arrondi(memoire.get(instance)),
             "memoire_go": arrondi(memoire_totale.get(instance, 0) / 2**30, 1),

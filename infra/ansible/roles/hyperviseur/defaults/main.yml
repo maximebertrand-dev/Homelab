@@ -24,6 +24,9 @@ hyperviseur_cache_ecriture: true
 hyperviseur_zfs_arc_min: ""
 # Ordre de démarrage : VMID => réglage Proxmox (order, up = secondes d'attente avant la suivante).
 hyperviseur_demarrage: {}
+# VM allumées à heure fixe (heure de Paris), qui s'éteignent d'elles-mêmes une fois leur travail fait (ex. VM de
+# production nocturne : pas de démarrage automatique, mémoire rendue à l'hôte le reste du temps) : VMID => « HH:MM ».
+hyperviseur_allumages: {}
 # Clé de descellement automatique du coffre (OpenBao, « static seal ») : générée ici, jamais copiée sur une VM.
 # Dataset à part (hors instantanés des données), partagé en lecture seule avec la VM du coffre par virtiofs :
 # une sauvegarde du disque de la VM ne suffit donc pas à ouvrir le coffre.

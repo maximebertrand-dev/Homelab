@@ -127,7 +127,7 @@ identity_providers:
             subject: {{ groupes | map('regex_replace', '^', 'group:') | list | to_json }}
 {% endfor %}
     claims_policies:
-      # Pour les clients qui lisent l'identité dans le jeton d'identité plutôt qu'auprès de /userinfo (Semaphore).
+      # Pour les clients qui lisent l'identité dans le jeton d'identité plutôt qu'auprès de /userinfo.
       jeton_id_complet:
         id_token: [email, email_verified, preferred_username, name, groups]
 {% for nom, politique in identite_politiques_claims.items() %}

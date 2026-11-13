@@ -1,6 +1,6 @@
 # Mettre à jour le parc : paquets (Debian, Proxmox), nouvelles constructions des images Docker déjà en service, puis
 # redémarrage des VM qui l'exigent. Tout de suite, ou à l'heure d'une maintenance annoncée : dans ce cas chaque machine
-# arme sa propre minuterie systemd, ni Semaphore ni VPN ne sont nécessaires au moment voulu.
+# arme sa propre minuterie systemd, le VPN n'est pas nécessaire au moment voulu.
 #
 # Les machines passent l'une après l'autre par rang croissant (mise_a_jour_rang), espacées de « pas » minutes ; les
 # alertes sont mises en sourdine pendant la fenêtre. L'hyperviseur n'est inclus qu'à la demande, sans redémarrage.
@@ -10,7 +10,7 @@
 #   … mises-a-jour.yml -e quand=maintenant --limit web01        # tout de suite (machine par machine, journal visible)
 #   … mises-a-jour.yml -e quand=annuler                         # retirer la programmation et la sourdine
 #   options : -e pas=10 (minutes entre deux machines), -e hyperviseur=oui
-# Dans Semaphore : modèle « Mettre à jour le parc ». Suivi : journalctl -u mise-a-jour sur chaque machine.
+# Suivi : journalctl -u mise-a-jour sur chaque machine.
 
 - name: Mettre à jour le parc
   hosts: plateforme:hyperviseurs
@@ -23,8 +23,6 @@
     hyperviseur: non
     # Hôte de la supervision (sourdine des alertes pendant la fenêtre).
     hote_supervision: "{{ supervision_hote | default('mon01') }}"
-    # Hôte de Semaphore lancé depuis Semaphore : pas de SSH vers lui-même, demande déposée dans le dossier partagé.
-    par_guichet: "{{ semaphore_projet is defined and depuis_semaphore | default(false) | bool }}"
     participants: >-
       {%- set liste = [] -%}
       {%- for h in ansible_play_hosts_all if hyperviseur == 'oui' or h not in groups['hyperviseurs'] -%}
@@ -101,43 +99,7 @@
         msg: "{{ sourdine.stdout_lines + (verification_heure.stdout_lines | default([])) }}"
       run_once: true
 
-    # --- Hôte de Semaphore, depuis Semaphore : demande vérifiée par l'hôte (rôle mise_a_jour) ---------------------
-    - name: Hôte de Semaphore (demande déposée, exécutée par l'hôte)
-      when: par_guichet | bool
-      become: false
-      delegate_to: localhost
-      block:
-        - name: Déposer la demande
-          ansible.builtin.copy:
-            dest: /demandes/mise-a-jour.json
-            mode: "0600"
-            content: >-
-              {{ {'action': 'annuler' if quand == 'annuler' else 'programmer', 'quand': quand,
-                  'attente': 0 if quand == 'maintenant' else attente | int, 'redemarrage': redemarrage,
-                  'images': images | bool} | to_json }}
-
-        - name: Attendre que l'hôte la prenne en compte
-          ansible.builtin.wait_for:
-            path: /demandes/mise-a-jour.json
-            state: absent
-            timeout: 60
-
-        - name: Lire la réponse de l'hôte
-          ansible.builtin.slurp:
-            src: /demandes/mise-a-jour.etat
-          register: reponse_hote
-
-        - name: Réponse de l'hôte
-          ansible.builtin.assert:
-            that: (reponse_hote.content | b64decode) is match('OK ')
-            success_msg: "{{ reponse_hote.content | b64decode | trim }}"
-            fail_msg: "{{ reponse_hote.content | b64decode | trim }}"
-
-    - name: Fin pour l'hôte de Semaphore
-      ansible.builtin.meta: end_host
-      when: par_guichet | bool
-
-    # --- Autres machines (et toutes, depuis le poste d'admin) -------------------------------------------------------
+    # --- Toutes les machines -------------------------------------------------------
     - name: Déposer le script de mise à jour (rôle mise_a_jour)
       ansible.builtin.copy:
         src: ../roles/mise_a_jour/files/mise-a-jour.sh

@@ -26,8 +26,3 @@ variable "groupe_admins" {
   default     = "admins"
 }
 
-variable "semaphore_sources" {
-  description = "Adresses (CIDR) d'où Semaphore peut s'authentifier et utiliser ses jetons."
-  type        = list(string)
-  default     = []
-}

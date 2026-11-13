@@ -21,16 +21,16 @@ tags: [architecture]
 | Hypervisor & storage | Proxmox VE, ZFS RAIDZ2 |
 | Network & security | OPNsense (virtualised), VLANs, WireGuard, BunkerWeb (WAF), CrowdSec, Cloudflare (DNS, tunnel for the showcase site) |
 | Identity | LLDAP (directory), Authelia (SSO and two-factor authentication), accounts page (invitations without any password being sent) |
-| Provisioning | OpenTofu (bpg/proxmox, opnsense, cloudflare), Ansible, also run from Semaphore UI |
+| Provisioning | OpenTofu (bpg/proxmox, opnsense, cloudflare), Ansible (from the admin workstation) |
 | Applications | Docker Compose in dedicated VMs, one per zone |
-| Secrets | OpenBao vault (SSO, AppRole, audit), SOPS + age for bootstrapping |
+| Secrets | OpenBao vault (SSO, audit), SOPS + age for bootstrapping |
 | Observability | Prometheus, Alertmanager, custom NOC, Grafana (internal), VictoriaLogs (centralised logs), ntfy (alerts on the phone), login watch (unknown addresses), UptimeRobot external probe |
-| Infrastructure services | NetBox (source of truth), Semaphore UI (running playbooks) |
+| Infrastructure services | Internal proxy (Traefik); NetBox and Semaphore removed on 13/11/2026 ([ADR 0025](../adr/0025-allegement-memoire.md)) |
 
 The structural choices are explained in the ADRs, in particular [ADR 0010](../adr/0010-serveur-unique.md)
 (a single server), [ADR 0008](../adr/0008-exposition-directe-waf.md) (publishing the services),
-[ADR 0014](../adr/0014-supervision-noc.md) (monitoring), [ADR 0015](../adr/0015-semaphore-ansible.md)
-(Semaphore), [ADR 0016](../adr/0016-coffre-openbao.md) (secrets vault), [ADR 0017](../adr/0017-invitations-page-comptes.md)
+[ADR 0014](../adr/0014-supervision-noc.md) (monitoring), [ADR 0025](../adr/0025-allegement-memoire.md)
+(slimming the platform), [ADR 0016](../adr/0016-coffre-openbao.md) (secrets vault), [ADR 0017](../adr/0017-invitations-page-comptes.md)
 (invitations and the accounts page), [ADR 0018](../adr/0018-droits-par-groupes-quotas.md) (group-based access and quotas),
 [ADR 0019](../adr/0019-sauvegardes-hors-site.md) (off-site backups) and [ADR 0020](../adr/0020-journaux-centralises.md)
 (centralised logs).

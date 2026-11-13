@@ -28,7 +28,7 @@ flowchart LR
     id[Identity zone<br/>LLDAP · Authelia · OpenBao]
     apps[Apps zone<br/>Immich · Nextcloud]
     mon[Monitoring zone<br/>Prometheus · Grafana · VictoriaLogs]
-    tools[Internal tools<br/>NetBox · Semaphore]
+    tools[Internal proxy<br/>Traefik]
     web[Website<br/>Hugo]
   end
 
@@ -54,11 +54,11 @@ flowchart LR
 | Hypervisor & storage | Proxmox VE, ZFS RAIDZ2, sanoid snapshots |
 | Network & security | OPNsense, VLANs, WireGuard, BunkerWeb (ModSecurity + OWASP CRS), CrowdSec, Cloudflare DNS and Tunnel |
 | Identity | LLDAP, Authelia (OpenID Connect, TOTP, WebAuthn), invitations by one-time link (no password is ever sent) |
-| Infrastructure as Code | OpenTofu (Proxmox, OPNsense, Cloudflare, OpenBao), Ansible, Semaphore UI |
-| Secrets | SOPS + age in Git, OpenBao (OIDC for humans, AppRole for automation) |
+| Infrastructure as Code | OpenTofu (Proxmox, OPNsense, Cloudflare, OpenBao), Ansible |
+| Secrets | SOPS + age in Git, OpenBao (OIDC for administrators) |
 | Observability | Prometheus, Alertmanager, Grafana, VictoriaLogs, a custom status page, ntfy push alerts, a login watch (alerts on attempts from unknown addresses), UptimeRobot as an outside probe |
 | Backup | restic to off-site storage every night, with end-to-end SHA-256 verification of what was uploaded |
-| Applications | Docker Compose in one VM per zone: Immich (photos), Nextcloud (files), NetBox (source of truth) |
+| Applications | Docker Compose in one VM per zone: Immich (photos), Nextcloud (files) |
 
 ## Decisions worth reading
 

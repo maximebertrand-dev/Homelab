@@ -8,6 +8,9 @@ tags: [secrets, openbao, security, sso]
 
 # ADR 0016: An OpenBao secrets vault, alongside SOPS
 
+> **Update of 13/11/2026**: Semaphore is removed ([ADR 0025](0025-allegement-memoire.md)); its AppRole is deleted.
+> The vault is now only used by administrators, signed in through SSO (OIDC).
+
 ## Context
 
 The platform's secrets are in a file encrypted with SOPS and age, versioned in the private repository

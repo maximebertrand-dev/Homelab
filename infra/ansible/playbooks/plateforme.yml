@@ -48,13 +48,12 @@
     - immich
     - nextcloud
 
-- name: Outils internes (proxy, NetBox, Semaphore)
+# NetBox et Semaphore retirés le 13/11 (mémoire de l'hyperviseur) : svc01 ne porte plus que le proxy interne.
+- name: Proxy interne
   hosts: svc01
   become: true
   roles:
     - proxy
-    - netbox
-    - semaphore
 
 - name: Supervision (Prometheus, Alertmanager, Grafana, ntfy)
   hosts: mon01

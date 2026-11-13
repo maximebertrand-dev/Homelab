@@ -43,8 +43,8 @@ critique d'abord.
 | `CarteGraphiqueChaude` | `nvidia-smi -q -d TEMPERATURE,PERFORMANCE` ; flux d'air du serveur, poussière, ventilateur de la carte |
 | `MemoireSaturee`, `ProcessusTuesFauteDeMemoire`, `ProcesseurSature` | `docker stats` pour trouver le conteneur ; `journalctl -k \| grep -i oom` ; revoir les ressources de la VM si c'est durable |
 | `CertificatBientotExpire`, `CertificatExpireImminent` | Journaux du renouvellement (HTTP-01 sur le WAF, DNS-01 sur le proxy interne) |
-| `Sauvegarde…` | [Runbook des sauvegardes](sauvegardes.md) : contrôle à la demande depuis Semaphore |
-| `MiseAJourEchouee`, `PaquetsSecuriteEnAttente`, `RedemarrageEnAttente` | Journal de la mise à jour sur la machine ; relancer depuis Semaphore (« Mettre à jour le parc ») |
+| `Sauvegarde…` | [Runbook des sauvegardes](sauvegardes.md) : contrôle à la demande (`verifier-sauvegarde.yml`) |
+| `MiseAJourEchouee`, `PaquetsSecuriteEnAttente`, `RedemarrageEnAttente` | Journal de la mise à jour sur la machine ; relancer avec `mises-a-jour.yml` depuis le poste d'administration |
 | `CourrielsEnEchec`, `CourrielsReleveImpossible` | Console du relais d'e-mails (activité, rejets) ; vérifier SPF, DKIM et DMARC du domaine |
 | `OutilInterneIndisponible`, `CibleDeCollecteInjoignable` | `docker compose ps` et journaux du service concerné |
 | `JournauxNonRecus` | Sur la machine : `systemctl status systemd-journal-upload` ; côté supervision : le conteneur VictoriaLogs |

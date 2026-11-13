@@ -33,8 +33,8 @@ for 30 hours, or if the remote storage goes over 80 %. The NOC shows the last ru
 
 ## Verifying
 
-After an alert, a maintenance at the provider or any interruption during the upload: **Semaphore** → **"Vérifier la
-sauvegarde"** template, without waiting for the next night.
+After an alert, a maintenance at the provider or any interruption during the upload: the
+`verifier-sauvegarde.yml` playbook from the admin workstation, without waiting for the next night.
 
 - **quick**: repository structure and 5 % of the data read back (about ten minutes);
 - **full**: the whole repository read back and every VM export compared byte for byte with the original (one to two

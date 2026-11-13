@@ -8,6 +8,9 @@ tags: [secrets, openbao, securite, sso]
 
 # ADR 0016 : Un coffre à secrets OpenBao, à côté de SOPS
 
+> **Mise à jour du 13/11/2026** : Semaphore est retiré ([ADR 0025](0025-allegement-memoire.md)) ; son AppRole est
+> supprimé. Le coffre ne sert plus qu'aux administrateurs, connectés par le SSO (OIDC).
+
 ## Contexte
 
 Les secrets de la plateforme sont dans un fichier chiffré par SOPS et age, versionné dans le dépôt privé

@@ -11,7 +11,7 @@ terminal:
   - { invite: "$", commande: "tofu plan", sortie: "No changes. Your infrastructure matches the configuration.", etat: ok }
   - { invite: "$", commande: "ansible-playbook plateforme.yml", sortie: "changed=0  failed=0", etat: ok }
   - { invite: "$", commande: "curl -I https://photos.…", sortie: "WAF → SSO → application · TLS verified", etat: ok }
-  - { invite: "$", commande: "netbox-synchro --simulation", sortie: "0 created, 0 modified", etat: ok }
+  - { invite: "$", commande: "zpool status rpool", sortie: "state: ONLINE · errors: No known data errors", etat: ok }
 
 chiffres:
   - { valeur: "1", libelle: "server", detail: "hypervisor, storage and firewall" }
@@ -50,6 +50,6 @@ pile:
   - categorie: Infrastructure as Code
     outils: [OpenTofu, Ansible, SOPS + age, GitHub Actions]
   - categorie: Services & monitoring
-    outils: [Docker Compose, Traefik, Let's Encrypt, NetBox, Prometheus, Grafana, VictoriaLogs]
+    outils: [Docker Compose, Traefik, Let's Encrypt, Prometheus, Grafana, VictoriaLogs]
   - categorie: Publishing
     outils: [Cloudflare DNS, Cloudflare Tunnel, Hugo]

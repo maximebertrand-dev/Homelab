@@ -9,57 +9,27 @@
     group: root
     mode: "0750"
 
-- name: Guichet des demandes de Semaphore (hôte de Semaphore seulement)
-  when: mise_a_jour_demandes | length > 0
-  block:
-    - name: Créer le dossier des demandes (écrit par le conteneur de Semaphore, lu par l'hôte)
-      ansible.builtin.file:
-        path: "{{ mise_a_jour_demandes }}"
-        state: directory
-        owner: "{{ mise_a_jour_demandes_uid }}"
-        group: root
-        mode: "0700"
+- name: Arrêter le guichet des demandes de Semaphore (Semaphore retiré le 13/11)
+  ansible.builtin.systemd_service:
+    name: demande-mise-a-jour.path
+    state: stopped
+    enabled: false
+  register: mise_a_jour_guichet_arret
+  # Absent sur les machines qui n'ont jamais hébergé Semaphore.
+  failed_when: false
+  changed_when: mise_a_jour_guichet_arret.changed | default(false)
 
-    - name: Déposer le vérificateur des demandes
-      ansible.builtin.copy:
-        src: demande-mise-a-jour.py
-        dest: /usr/local/sbin/demande-mise-a-jour
-        owner: root
-        group: root
-        mode: "0750"
+- name: Retirer le guichet des demandes de Semaphore
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/systemd/system/demande-mise-a-jour.path
+    - /etc/systemd/system/demande-mise-a-jour.service
+    - /usr/local/sbin/demande-mise-a-jour
+  register: mise_a_jour_guichet_retire
 
-    - name: Déclarer la surveillance du dossier et son service
-      ansible.builtin.copy:
-        dest: "/etc/systemd/system/demande-mise-a-jour.{{ item.extension }}"
-        content: "{{ item.contenu }}"
-        owner: root
-        group: root
-        mode: "0644"
-      loop:
-        - extension: path
-          contenu: |
-            # Géré par Ansible (rôle mise_a_jour)
-            [Unit]
-            Description=Demande de mise à jour déposée par Semaphore
-            [Path]
-            PathExists={{ mise_a_jour_demandes }}/mise-a-jour.json
-            [Install]
-            WantedBy=paths.target
-        - extension: service
-          contenu: |
-            # Géré par Ansible (rôle mise_a_jour)
-            [Unit]
-            Description=Vérifier et programmer une demande de mise à jour de Semaphore
-            [Service]
-            Type=oneshot
-            ExecStart=/usr/local/sbin/demande-mise-a-jour {{ mise_a_jour_demandes }}
-      loop_control:
-        label: "demande-mise-a-jour.{{ item.extension }}"
-      register: mise_a_jour_unites
-
-    - name: Surveiller le dossier des demandes
-      ansible.builtin.systemd_service:
-        name: demande-mise-a-jour.path
-        state: started
-        enabled: true
-        daemon_reload: "{{ mise_a_jour_unites is changed }}"
+- name: Recharger systemd après le retrait du guichet  # noqa: no-handler
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: mise_a_jour_guichet_retire is changed

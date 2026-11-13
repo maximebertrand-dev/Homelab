@@ -1,5 +1,5 @@
 # Contrôle à la demande de la sauvegarde hors site (sans nouvelle sauvegarde), par exemple après une maintenance ou
-# un incident chez l'hébergeur. Lancé depuis Semaphore (modèle « Vérifier la sauvegarde ») ou :
+# un incident chez l'hébergeur. Lancé depuis le poste d'admin :
 #   scripts/ansible.sh verifier-sauvegarde.yml -e mode=complet
 #   mode=rapide  : structure du dépôt + 5 % des données relues (quelques minutes)
 #   mode=complet : tout le dépôt relu et chaque export de VM comparé à sa copie (une à deux heures)

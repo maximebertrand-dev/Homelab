@@ -33,8 +33,8 @@ depuis 30 heures, ou si le stockage distant dépasse 80 %. Le NOC affiche le der
 
 ## Vérifier
 
-Après une alerte, une maintenance chez l'hébergeur ou toute coupure pendant l'envoi : **Semaphore** → modèle
-**« Vérifier la sauvegarde »**, sans attendre la nuit suivante.
+Après une alerte, une maintenance chez l'hébergeur ou toute coupure pendant l'envoi : playbook
+`verifier-sauvegarde.yml` depuis le poste d'administration, sans attendre la nuit suivante.
 
 - **rapide** : structure du dépôt et 5 % des données relues (une dizaine de minutes) ;
 - **complet** : tout le dépôt relu et chaque export de VM comparé octet pour octet à l'original (une à deux heures,

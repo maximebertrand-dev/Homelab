@@ -8,6 +8,10 @@ tags: [securite, mises-a-jour, supervision, semaphore]
 
 # ADR 0023 : Mises à jour du parc et veille de sécurité
 
+> **Mise à jour du 13/11/2026** : Semaphore retiré ([ADR 0025](0025-allegement-memoire.md)). L'annonce et la mise à
+> jour du parc se lancent avec les playbooks `annoncer.yml` et `mises-a-jour.yml` depuis le poste d'administration ;
+> le guichet de demandes de la machine de Semaphore (point 5) a disparu avec lui.
+
 ## Contexte
 
 L'audit du 29/09 a trouvé plusieurs mises à jour en retard, découvertes par hasard :

@@ -58,19 +58,4 @@ resource "vault_jwt_auth_backend_role" "admin" {
   token_max_ttl  = 28800
 }
 
-# --- Connexion des machines : AppRole (Semaphore) -----------------------------------------------------
-
-resource "vault_auth_backend" "approle" {
-  type        = "approle"
-  description = "Connexion des outils d'automatisation"
-}
-
-resource "vault_approle_auth_backend_role" "semaphore" {
-  backend               = vault_auth_backend.approle.path
-  role_name             = "semaphore"
-  token_policies        = [vault_policy.lecture_plateforme.name]
-  token_ttl             = 1800
-  token_max_ttl         = 3600
-  secret_id_bound_cidrs = var.semaphore_sources
-  token_bound_cidrs     = var.semaphore_sources
-}
+# Connexion AppRole de Semaphore retirée le 13/11 avec Semaphore : seuls les administrateurs (OIDC) se connectent.

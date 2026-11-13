@@ -3,7 +3,7 @@ supervision_images:
   prometheus: prom/prometheus:v3.15.0
   alertmanager: prom/alertmanager:v0.34.2
   blackbox: prom/blackbox-exporter:v0.29.1
-  pve: prompve/prometheus-pve-exporter:3.10.2
+  pve: prompve/prometheus-pve-exporter:3.11.0
   grafana: grafana/grafana:13.3.0
   ntfy: binwiederhier/ntfy:v2.28.0
   noc_web: nginxinc/nginx-unprivileged:1.30.5-alpine-slim
@@ -90,8 +90,6 @@ supervision_veille_sources:
   # Même projet qu'Immich : avis déjà signalés sur le serveur.
   ghcr.io/immich-app/immich-machine-learning: { nom: Immich (apprentissage), github: immich-app/immich, avis: "" }
   traefik: { nom: Traefik, github: traefik/traefik }
-  netboxcommunity/netbox: { nom: NetBox, github: netbox-community/netbox }
-  homelab/semaphore: { nom: Semaphore, github: semaphoreui/semaphore, image_locale: true }
   # Image de la veille elle-même, construite sur mon01 (Trivy figé, voir supervision_veille_trivy) : pas d'analyse.
   homelab/veille: { nom: Veille de sécurité, image_locale: true }
   grafana/grafana: { nom: Grafana, github: grafana/grafana }
