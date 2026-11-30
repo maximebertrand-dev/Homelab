@@ -369,7 +369,10 @@
   loop: "{{ supervision_ntfy_sujets_supplementaires }}"
   loop_control:
     label: "{{ item.ecrivain }} : {{ item.sujet }}"
-  when: ("write-only access to topic " ~ item.sujet) not in supervision_ntfy_comptes.stdout
+  # Droit cherché dans le bloc de ce compte seulement (un autre compte peut déjà écrire sur le même sujet).
+  when: >-
+    ("write-only access to topic " ~ item.sujet) not in
+    (supervision_ntfy_comptes.stdout | regex_search('(?ms)^user ' ~ item.ecrivain ~ ' \\(.*?(?=^user |\\Z)') | default('', true))
   changed_when: true
 
 - name: Donner la lecture des sujets supplémentaires
@@ -379,5 +382,7 @@
   loop: "{{ supervision_ntfy_sujets_supplementaires | subelements('lecteurs', skip_missing=True) }}"
   loop_control:
     label: "{{ item.1 }} : {{ item.0.sujet }}"
-  when: ("read-only access to topic " ~ item.0.sujet) not in supervision_ntfy_comptes.stdout
+  when: >-
+    ("read-only access to topic " ~ item.0.sujet) not in
+    (supervision_ntfy_comptes.stdout | regex_search('(?ms)^user ' ~ item.1 ~ ' \\(.*?(?=^user |\\Z)') | default('', true))
   changed_when: true
