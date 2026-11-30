@@ -24,6 +24,10 @@ Rules: `infra/ansible/roles/supervision/files/alertes.yml`. Monitoring choices:
 | info | low-priority notification | once a day |
 | admin (rules from the private repository) | email + notification, never on the NOC | every 12 h, then a resolution message |
 
+**Since 30/11/2026, alerts are no longer sent by email** (`supervision_alertes_email: false`): everything arrives on
+the phone (ntfy) and on the NOC. Set the variable back to `true` and redeploy `mon01` to get emails again: the
+destination address is still configured.
+
 An active critical alert silences the warnings of the same machine (inhibition rule): deal with the critical one
 first.
 

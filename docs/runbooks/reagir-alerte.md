@@ -25,6 +25,10 @@ Règles : `infra/ansible/roles/supervision/files/alertes.yml`. Choix de la super
 | info | notification discrète | une fois par jour |
 | admin (règles venues du dépôt privé) | e-mail + notification, jamais sur le NOC | toutes les 12 h, puis un message de fin |
 
+**Depuis le 30/11/2026, les alertes ne partent plus par e-mail** (`supervision_alertes_email: false`) : tout arrive
+sur le téléphone (ntfy) et sur le NOC. Remettre la variable à `true` et redéployer `mon01` pour retrouver les
+e-mails : l'adresse de destination reste configurée.
+
 Une alerte critique en cours fait taire les avertissements de la même machine (règle d'inhibition) : traiter la
 critique d'abord.
 

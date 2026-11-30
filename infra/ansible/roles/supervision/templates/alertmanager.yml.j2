@@ -1,7 +1,7 @@
 # {{ ansible_managed }}
-# Alertes critiques : e-mail + notification sur téléphone (ntfy){% if supervision_sms_free.cle is defined %} + SMS (Free Mobile){% endif %}.
-# Avertissements : affichés sur le NOC seulement. « admin » : e-mail + téléphone, hors NOC (sujets réservés à
-# l'administrateur).
+# Alertes critiques : {% if supervision_envoyer_emails | bool %}e-mail + {% endif %}notification sur téléphone (ntfy){% if supervision_sms_free.cle is defined %} + SMS (Free Mobile){% endif %}.
+# Avertissements : affichés sur le NOC seulement. « admin » : {% if supervision_envoyer_emails | bool %}e-mail + {% endif %}téléphone, hors NOC (sujets réservés
+# à l'administrateur).{{ '' if supervision_envoyer_emails | bool else ' Envoi des e-mails désactivé (supervision_alertes_email: false).' }}
 global:
   smtp_smarthost: "{{ supervision_smtp.serveur }}:587"
   smtp_from: "Supervision homelab <{{ supervision_smtp.expediteur }}>"
@@ -47,11 +47,13 @@ route:
 receivers:
   - name: noc
   - name: critique
+{% if supervision_envoyer_emails | bool %}
     email_configs:
       - to: "{{ supervision_email_alertes }}"
         send_resolved: true
         headers:
           Subject: '{{ '{{' }} if eq .Status "firing" {{ '}}' }}[ALERTE]{{ '{{' }} else {{ '}}' }}[RÉSOLU]{{ '{{' }} end {{ '}}' }} {{ '{{' }} .CommonLabels.alertname {{ '}}' }} — {{ '{{' }} .CommonLabels.instance {{ '}}' }}'
+{% endif %}
     webhook_configs:
       # Relais « ntfy-relais » : message mis en forme en français, plusieurs essais (le modèle intégré à ntfy a un
       # délai de 100 ms, parfois dépassé ici : notifications perdues le 29/09).
@@ -64,11 +66,13 @@ receivers:
 {% endif %}
 
   - name: veille
+{% if supervision_envoyer_emails | bool %}
     email_configs:
       - to: "{{ supervision_email_alertes }}"
         send_resolved: true
         headers:
           Subject: '{{ '{{' }} if eq .Status "firing" {{ '}}' }}[VEILLE]{{ '{{' }} else {{ '}}' }}[FAIT]{{ '{{' }} end {{ '}}' }} {{ '{{' }} .CommonLabels.alertname {{ '}}' }} ({{ '{{' }} len .Alerts.Firing {{ '}}' }})'
+{% endif %}
     webhook_configs:
       # Relais « ntfy-relais » : message mis en forme en français, plusieurs essais (le modèle intégré à ntfy a un
       # délai de 100 ms, parfois dépassé ici : notifications perdues le 29/09).
@@ -76,11 +80,13 @@ receivers:
         send_resolved: false
 
   - name: securite
+{% if supervision_envoyer_emails | bool %}
     email_configs:
       - to: "{{ supervision_email_alertes }}"
         send_resolved: true
         headers:
           Subject: '{{ '{{' }} if eq .Status "firing" {{ '}}' }}[SÉCURITÉ]{{ '{{' }} else {{ '}}' }}[FIN]{{ '{{' }} end {{ '}}' }} {{ '{{' }} .CommonLabels.alertname {{ '}}' }} — {{ '{{' }} .CommonLabels.instance {{ '}}' }}'
+{% endif %}
     webhook_configs:
       # Relais « ntfy-relais » : message mis en forme en français, plusieurs essais (le modèle intégré à ntfy a un
       # délai de 100 ms, parfois dépassé ici : notifications perdues le 29/09).
@@ -88,11 +94,13 @@ receivers:
         send_resolved: false
 
   - name: admin
+{% if supervision_envoyer_emails | bool %}
     email_configs:
       - to: "{{ supervision_email_alertes }}"
         send_resolved: true
         headers:
           Subject: '{{ '{{' }} if eq .Status "firing" {{ '}}' }}[ADMIN]{{ '{{' }} else {{ '}}' }}[RÉSOLU]{{ '{{' }} end {{ '}}' }} {{ '{{' }} .CommonLabels.alertname {{ '}}' }} — {{ '{{' }} .CommonLabels.instance {{ '}}' }}'
+{% endif %}
     webhook_configs:
       - url: "http://ntfy-relais:8080/alertmanager?priorite=default&prefixe=ADMIN"
         send_resolved: true
