@@ -1,0 +1,23 @@
+# {{ ansible_managed }}
+# Accès de l'agent : sa propre clé, autorisée sur chaque machine depuis l'adresse d'adm01 seulement.
+Host {{ agent_admin_hyperviseur }}
+  HostName {{ agent_admin_hyperviseur }}.{{ domaine_interne }}
+  User root
+
+Host {{ agent_admin_machines | join(' ') }}
+  HostName %h.{{ domaine_interne }}
+  User admin
+
+Host *.{{ domaine_interne }}
+  User admin
+
+Host *
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+  # Première connexion à une machine : empreinte enregistrée ; un changement ensuite bloque la connexion.
+  StrictHostKeyChecking accept-new
+  ServerAliveInterval 15
+  ServerAliveCountMax 4
+  ControlMaster auto
+  ControlPath ~/.ssh/cm-%C
+  ControlPersist 60s

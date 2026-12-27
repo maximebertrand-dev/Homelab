@@ -45,3 +45,6 @@ hyperviseur_coffre: {}
 hyperviseur_pci: []
 # Compte d'OpenTofu autorisé à attacher ces correspondances (rôle Proxmox, utilisateur, jeton).
 hyperviseur_pci_acces: { role: Provisionnement, utilisateur: tofu@pve, jeton: "tofu@pve!homelab" }
+
+# Clés SSH d'administration supplémentaires pour root : [{ cle: "ssh-ed25519 …", depuis: "10.10.42.10" }].
+hyperviseur_cles_admin: []

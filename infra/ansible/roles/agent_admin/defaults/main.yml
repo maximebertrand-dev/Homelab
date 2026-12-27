@@ -1,0 +1,36 @@
+# Agent d'administration (ADR 0026) : Claude Code sur une VM dédiée, piloté à distance par Remote Control (claude.ai ou
+# appli Claude, connexion sortante seulement), avec les outils du poste d'administration. Il propose, l'administrateur
+# valide chaque action dans la conversation (aucun contournement des autorisations n'est possible à distance).
+agent_admin_utilisateur: agent
+agent_admin_dossier: "/home/{{ agent_admin_utilisateur }}"
+# Dossier de travail de la session (dépôt privé, cloné par l'administrateur avec son jeton GitHub).
+agent_admin_depot: "{{ agent_admin_dossier }}/Homelab/Homelab-interne"
+agent_admin_nom_session: "Admin homelab"
+
+agent_admin_paquets: [git, tmux, rsync, jq, curl, unzip, age, python3-venv, openssh-client]
+
+# Outils du homelab, mêmes versions que sur le poste d'administration, empreintes vérifiées (SHA-256 publiés).
+agent_admin_tofu_version: "1.12.6"
+agent_admin_tofu_sha256: 5dc43da4f750f33873dc25e94587128709e819e544b7be9016b255316153c3a8
+agent_admin_sops_version: "3.13.3"
+agent_admin_sops_sha256: e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b
+agent_admin_pip:
+  - ansible==14.4.0
+  - ansible-core==2.21.4
+  - ansible-lint==26.9.0
+  - yamllint==1.38.0
+  - requests==2.34.2
+
+# Consignes de l'agent (CLAUDE.md de l'utilisateur) : fichier du dépôt privé (règles de la maison, services privés).
+agent_admin_consignes: ""
+
+# Bilan quotidien : Claude Code lit l'état du homelab (script en lecture seule, seul outil autorisé), rédige ses
+# propositions et les envoie par ntfy. Rien n'est appliqué sans la conversation.
+agent_admin_bilan_heure: "08:30"
+agent_admin_ntfy: { url: "https://ntfy.{{ domaine_public }}", interne: "http://mon01.{{ domaine_interne }}:8080",
+                    sujet: homelab-agent, ecrivain: agent, hote: mon01, dossier: /opt/piles/supervision }
+# Machine de la supervision (Prometheus, Alertmanager), lue par SSH comme le reste.
+agent_admin_supervision: mon01
+# Machines lues par le relevé d'état (SSH) : toutes les VM de la plateforme et l'hyperviseur.
+agent_admin_machines: "{{ groups['plateforme'] | difference([inventory_hostname]) }}"
+agent_admin_hyperviseur: "{{ groups['hyperviseurs'][0] }}"

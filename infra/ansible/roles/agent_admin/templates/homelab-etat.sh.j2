@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# {{ ansible_managed }}
+# Relevé d'état du homelab, en lecture seule (aucune commande ne modifie quoi que ce soit) : alertes, sondes, machines,
+# stockage, sauvegarde, dépôts. Seule commande que le bilan quotidien de l'agent a le droit de lancer.
+set -uo pipefail
+supervision={{ agent_admin_supervision }}
+hyperviseur={{ agent_admin_hyperviseur }}
+machines=({{ agent_admin_machines | join(' ') }})
+
+distant() { timeout 60 ssh -o BatchMode=yes -o ConnectTimeout=8 "$@" 2>&1; }
+prom() {
+  distant "$supervision" "curl -s -G http://127.0.0.1:9090/api/v1/query --data-urlencode $(printf %q "query=$1")"
+}
+
+echo "# État du homelab, $(date '+%d/%m/%Y %H:%M')"
+
+# Mise en forme des réponses JSON (Python lu depuis des documents « ici », sans souci de guillemets).
+read -r -d '' PY_ALERTES <<'PY' || true
+import json, sys
+try:
+    alertes = json.load(sys.stdin)
+except ValueError:
+    print("- Alertmanager injoignable")
+    sys.exit()
+ordre = {"critique": 0, "securite": 1, "admin": 2, "avertissement": 3, "veille": 4, "info": 5}
+alertes.sort(key=lambda a: (ordre.get(a["labels"].get("severite"), 9), a["labels"]["alertname"]))
+for a in alertes:
+    l, n = a["labels"], a["annotations"]
+    texte = n.get("summary") or n.get("resume") or n.get("description") or ""
+    print("- [%s] %s %s depuis %s : %s" % (l.get("severite", "?"), l["alertname"], l.get("instance", ""),
+                                          a["startsAt"][:16], texte[:160]))
+print("(%d alerte(s))" % len(alertes))
+PY
+read -r -d '' PY_SONDES <<'PY' || true
+import json, sys
+try:
+    r = json.load(sys.stdin)["data"]["result"]
+except (ValueError, KeyError):
+    print("- Prometheus injoignable")
+    sys.exit()
+print("\n".join("- %s %s" % (x["metric"].get("job"), x["metric"].get("instance")) for x in r) or "- aucune")
+PY
+read -r -d '' PY_SAUVEGARDE <<'PY' || true
+import json, sys
+try:
+    r = json.load(sys.stdin)["data"]["result"]
+except (ValueError, KeyError):
+    print("- Prometheus injoignable")
+    sys.exit()
+print("\n".join("- dernière réussite il y a %.0f h" % (float(x["value"][1]) / 3600) for x in r) or "- relevé absent")
+PY
+
+echo; echo "## Alertes en cours (hors sourdine)"
+distant "$supervision" 'curl -s "http://127.0.0.1:9093/api/v2/alerts?active=true&silenced=false"' | python3 -c "$PY_ALERTES"
+
+echo; echo "## Sondes en échec"
+prom 'probe_success == 0' | python3 -c "$PY_SONDES"
+
+echo; echo "## Sauvegarde hors site"
+prom 'time() - homelab_sauvegarde_derniere_reussite_timestamp' | python3 -c "$PY_SAUVEGARDE"
+
+echo; echo "## Machines"
+for m in "${machines[@]}"; do
+  echo "### $m"
+  distant "$m" '
+    echo "- en service depuis : $(uptime -p)"
+    df -h --output=target,pcent,avail -x tmpfs -x devtmpfs -x overlay | sed "1d; s/^/- disque /"
+    echo "- mémoire disponible : $(free -m | awk "/^Mem/ {print \$7}") Mo"
+    echo "- services en échec : $(systemctl --failed --no-legend --plain | awk "{print \$1}" | tr "\n" " ")"
+    [ -f /var/run/reboot-required ] && echo "- redémarrage demandé par les mises à jour"
+    if command -v docker >/dev/null; then
+      sudo -n docker ps -a --format "{{ '{{' }}.Names{{ '}}' }} {{ '{{' }}.Status{{ '}}' }}" 2>/dev/null \
+        | grep -vE " Up [^(]*$| \(healthy\)$" | sed "s/^/- conteneur /"
+    fi' | grep -v "services en échec : $"
+done
+
+echo; echo "## Hyperviseur ($hyperviseur)"
+distant "$hyperviseur" '
+  echo "- pool : $(zpool status -x | head -1)"
+  zpool list -H -o name,size,alloc,free,cap | sed "s/^/- /"
+  zfs list -H -o name,used,avail,quota -d 1 rpool/donnees 2>/dev/null | sed "s/^/- /"
+  echo "- cache ZFS : $(awk "/^size/ {printf \"%.1f Gio\", \$3/2^30}" /proc/spl/kstat/zfs/arcstats)"
+  echo "- mémoire disponible : $(free -m | awk "/^Mem/ {print \$7}") Mo"
+  echo "- services en échec : $(systemctl --failed --no-legend --plain | awk "{print \$1}" | tr "\n" " ")"
+  qm list | awk "NR > 1 {print \"- VM \" \$1 \" \" \$2 \" : \" \$3}"'
+
+echo; echo "## Dépôts (adm01)"
+for d in "$HOME"/Homelab/*/; do
+  [ -d "$d/.git" ] || continue
+  git -C "$d" fetch -q 2>/dev/null
+  echo "- $(basename "$d") : $(git -C "$d" status -sb | head -1), $(git -C "$d" status --porcelain | wc -l) fichier(s) modifié(s)"
+done

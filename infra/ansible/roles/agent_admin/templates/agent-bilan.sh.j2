@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# {{ ansible_managed }}
+# Bilan quotidien : Claude Code lit l'état du homelab (homelab-etat, seule commande autorisée ici), rédige ses
+# propositions et les envoie par ntfy. Il n'applique rien : l'administrateur répond dans la session Remote Control.
+set -euo pipefail
+jeton="$(cat "$HOME/.config/homelab/ntfy.token")"
+consigne="Bilan du homelab du $(date '+%A %d/%m/%Y'). Lance /usr/local/bin/homelab-etat (ta seule commande
+autorisée ici), puis rédige en français, en 15 lignes au plus, en Markdown simple :
+1. ce qui ne va pas, du plus grave au moins grave ;
+2. pour chaque point, ce que tu proposes de faire, et le risque.
+N'applique rien : l'administrateur valide dans la conversation « {{ agent_admin_nom_session }} ».
+N'affiche jamais de secret (mot de passe, clé, jeton)."
+if [[ "$(date +%u)" == 1 ]]; then
+  consigne+=" Nous sommes lundi : ajoute une proposition d'amélioration de fond pour la semaine (fiabilité,
+sécurité, mémoire du serveur, documentation), avec son coût et son intérêt."
+else
+  consigne+=" Si tout va bien et que tu n'as rien à proposer, réponds uniquement RIEN_A_SIGNALER."
+fi
+cd "{{ agent_admin_depot }}" 2>/dev/null || cd "$HOME"
+reponse="$(timeout 900 claude -p "$consigne" --allowedTools "Bash(/usr/local/bin/homelab-etat)" --output-format text)"
+if [[ -z "${reponse//[[:space:]]/}" || "${reponse//[[:space:]]/}" == RIEN_A_SIGNALER ]]; then
+  echo "Rien à signaler."
+  exit 0
+fi
+curl -fsS -o /dev/null -H "Authorization: Bearer $jeton" -H "Markdown: yes" -H "Tags: robot" \
+  -H "Title: Agent d'administration : bilan du $(date '+%d/%m')" \
+  --data-binary "$reponse" "{{ agent_admin_ntfy.interne }}/{{ agent_admin_ntfy.sujet }}"
+echo "Bilan envoyé."

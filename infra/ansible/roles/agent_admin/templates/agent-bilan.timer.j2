@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Bilan quotidien de l'agent d'administration
+
+[Timer]
+OnCalendar=*-*-* {{ agent_admin_bilan_heure }}:00 Europe/Paris
+Persistent=true
+
+[Install]
+WantedBy=timers.target

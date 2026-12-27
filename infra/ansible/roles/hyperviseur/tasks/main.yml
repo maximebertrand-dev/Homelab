@@ -58,6 +58,17 @@
     mode: "0755"
   loop: "{{ hyperviseur_dossiers_medias }}"
 
+# Clés d'administration supplémentaires (agent d'administration, ADR 0026) : root, depuis leur seule adresse.
+- name: Autoriser les clés d'administration supplémentaires (limitées à leur adresse source)
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ item.cle }}"
+    key_options: 'from="{{ item.depuis }}"'
+    state: present
+  loop: "{{ hyperviseur_cles_admin }}"
+  loop_control:
+    label: "{{ item.cle.split()[-1] }} depuis {{ item.depuis }}"
+
 # Dépôt de fichiers depuis un poste : clé dédiée, rsync enfermé dans le premier dossier du partage (rrsync), écriture
 # seule, sans suppression ni remplacement, liens symboliques neutralisés, et seulement depuis l'adresse VPN du poste.
 - name: Autoriser le dépôt de fichiers depuis les postes (rsync restreint)
@@ -388,6 +399,40 @@
   loop: "{{ hyperviseur_allumages | dict2items }}"
   loop_control:
     label: "VM {{ item.key }} à {{ item.value }}"
+
+# Une VM retirée de la liste (ou supprimée) ne doit plus être rallumée : ses unités sont arrêtées puis effacées.
+- name: Repérer les allumages à heure fixe en place
+  ansible.builtin.find:
+    paths: /etc/systemd/system
+    patterns: "allumer-vm-*.timer"
+  register: hyperviseur_allumages_en_place
+
+- name: Arrêter les allumages qui ne sont plus demandés
+  ansible.builtin.systemd_service:
+    name: "{{ item.path | basename }}"
+    state: stopped
+    enabled: false
+  loop: "{{ hyperviseur_allumages_en_place.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  when: (item.path | basename | regex_replace('^allumer-vm-(\\d+)\\.timer$', '\\1') | int) not in
+        (hyperviseur_allumages.keys() | map('int') | list)
+
+- name: Effacer les unités des allumages qui ne sont plus demandés
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ item.0.path | basename | regex_replace('\\.timer$', '') }}.{{ item.1 }}"
+    state: absent
+  loop: "{{ hyperviseur_allumages_en_place.files | product(['timer', 'service']) | list }}"
+  loop_control:
+    label: "{{ item.0.path | basename | regex_replace('\\.timer$', '') }}.{{ item.1 }}"
+  when: (item.0.path | basename | regex_replace('^allumer-vm-(\\d+)\\.timer$', '\\1') | int) not in
+        (hyperviseur_allumages.keys() | map('int') | list)
+  register: hyperviseur_allumages_effaces
+
+- name: Recharger systemd après l'effacement d'allumages
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: hyperviseur_allumages_effaces is changed
 
 # iDRAC : l'IPMI sur le réseau (UDP 623) permet à tout appareil du réseau de la maison de récupérer l'empreinte
 # du mot de passe d'un compte (faiblesse du protocole RAKP). L'interface web et la console virtuelle suffisent.

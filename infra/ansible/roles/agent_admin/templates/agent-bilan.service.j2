@@ -1,0 +1,16 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Agent d'administration : bilan quotidien du homelab et propositions (ntfy)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User={{ agent_admin_utilisateur }}
+Environment=HOME={{ agent_admin_dossier }}
+Environment=PATH={{ agent_admin_dossier }}/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=LC_ALL=C.UTF-8
+# Chemins des clés pour scripts/tofu.sh (déposé par scripts/agent-installer.sh du dépôt privé).
+EnvironmentFile=-{{ agent_admin_dossier }}/.config/homelab/environnement
+ExecStart=/usr/local/bin/agent-bilan
+TimeoutStartSec=20min

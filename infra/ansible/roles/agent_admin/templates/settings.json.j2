@@ -1,0 +1,23 @@
+{
+  "$comment": "{{ ansible_managed }} - tout ce qui n'est pas listé ici demande l'accord de l'administrateur dans la conversation",
+  "permissions": {
+    "defaultMode": "default",
+    "allow": [
+      "Bash(/usr/local/bin/homelab-etat)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)"
+    ],
+    "deny": [
+      "Read({{ agent_admin_dossier }}/.config/sops/**)",
+      "Read({{ agent_admin_dossier }}/.config/homelab/**)",
+      "Read({{ agent_admin_dossier }}/.git-credentials)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)"
+    ]
+  },
+  "env": {
+    "LC_ALL": "C.UTF-8"
+  }
+}

@@ -55,6 +55,12 @@
   roles:
     - proxy
 
+- name: Administration (agent Claude Code piloté par Remote Control, ADR 0026)
+  hosts: adm01
+  become: true
+  roles:
+    - agent_admin
+
 - name: Supervision (Prometheus, Alertmanager, Grafana, ntfy)
   hosts: mon01
   become: true

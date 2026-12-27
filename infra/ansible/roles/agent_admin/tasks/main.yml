@@ -1,0 +1,197 @@
+# Agent d'administration (ADR 0026). L'installation laisse à l'administrateur trois gestes qui ne doivent pas passer
+# par un déploiement : la connexion de Claude Code à son compte (/login), le jeton GitHub et la copie des secrets du
+# poste d'administration (clé age, jetons). Voir le runbook « agent d'administration ».
+
+- name: Installer les paquets de l'agent
+  ansible.builtin.apt:
+    name: "{{ agent_admin_paquets }}"
+    state: present
+
+- name: Créer le compte de l'agent (sans mot de passe, connexion par clé uniquement)
+  ansible.builtin.user:
+    name: "{{ agent_admin_utilisateur }}"
+    shell: /bin/bash
+    create_home: true
+    password: "!"
+
+- name: Créer les dossiers de l'agent
+  ansible.builtin.file:
+    path: "{{ agent_admin_dossier }}/{{ item }}"
+    state: directory
+    owner: "{{ agent_admin_utilisateur }}"
+    group: "{{ agent_admin_utilisateur }}"
+    mode: "0700"
+  loop: [.ssh, .claude, .config, .config/homelab, .config/sops, .config/sops/age, Homelab, .local, .local/bin]
+
+# --- Outils du homelab ------------------------------------------------------------------------------
+
+- name: Télécharger OpenTofu (empreinte vérifiée)
+  ansible.builtin.get_url:
+    url: "https://github.com/opentofu/opentofu/releases/download/v{{ agent_admin_tofu_version }}/tofu_{{ agent_admin_tofu_version }}_linux_amd64.zip"
+    dest: "/var/cache/tofu_{{ agent_admin_tofu_version }}.zip"
+    checksum: "sha256:{{ agent_admin_tofu_sha256 }}"
+    mode: "0644"
+
+- name: Installer OpenTofu
+  ansible.builtin.unarchive:
+    src: "/var/cache/tofu_{{ agent_admin_tofu_version }}.zip"
+    dest: /usr/local/bin
+    remote_src: true
+    include: [tofu]
+    mode: "0755"
+
+- name: Installer SOPS (empreinte vérifiée)
+  ansible.builtin.get_url:
+    url: "https://github.com/getsops/sops/releases/download/v{{ agent_admin_sops_version }}/sops-v{{ agent_admin_sops_version }}.linux.amd64"
+    dest: /usr/local/bin/sops
+    checksum: "sha256:{{ agent_admin_sops_sha256 }}"
+    mode: "0755"
+
+- name: Installer Ansible dans un environnement Python de l'agent
+  ansible.builtin.pip:
+    name: "{{ agent_admin_pip }}"
+    virtualenv: "{{ agent_admin_dossier }}/.local/share/homelab/venv"
+    virtualenv_command: python3 -m venv
+  become_user: "{{ agent_admin_utilisateur }}"
+
+- name: Rendre les outils Python accessibles à l'agent
+  ansible.builtin.file:
+    src: "{{ agent_admin_dossier }}/.local/share/homelab/venv/bin/{{ item }}"
+    dest: "{{ agent_admin_dossier }}/.local/bin/{{ item }}"
+    state: link
+    owner: "{{ agent_admin_utilisateur }}"
+    group: "{{ agent_admin_utilisateur }}"
+    follow: false
+  loop: [ansible, ansible-playbook, ansible-galaxy, ansible-lint, yamllint]
+
+- name: Lier tofu et sops dans les outils de l'agent (chemins attendus par les scripts du dépôt)
+  ansible.builtin.file:
+    src: "/usr/local/bin/{{ item }}"
+    dest: "{{ agent_admin_dossier }}/.local/bin/{{ item }}"
+    state: link
+    owner: "{{ agent_admin_utilisateur }}"
+    group: "{{ agent_admin_utilisateur }}"
+  loop: [tofu, sops]
+
+# Installateur officiel : binaire signé, mis à jour automatiquement par Claude Code lui-même.
+- name: Installer Claude Code (installateur officiel)
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL https://claude.ai/install.sh | bash
+    executable: /bin/bash
+    creates: "{{ agent_admin_dossier }}/.local/bin/claude"
+  become_user: "{{ agent_admin_utilisateur }}"
+  environment:
+    HOME: "{{ agent_admin_dossier }}"
+
+# --- Accès SSH de l'agent ---------------------------------------------------------------------------
+
+- name: Créer la clé SSH de l'agent (autorisée sur les machines depuis l'adresse d'adm01 seulement)
+  community.crypto.openssh_keypair:
+    path: "{{ agent_admin_dossier }}/.ssh/id_ed25519"
+    type: ed25519
+    comment: "agent-admin@{{ inventory_hostname }}"
+    owner: "{{ agent_admin_utilisateur }}"
+    group: "{{ agent_admin_utilisateur }}"
+    mode: "0600"
+  register: agent_admin_cle
+
+- name: Configurer SSH (comptes d'administration, multiplexage, coupure détectée)
+  ansible.builtin.template:
+    src: ssh_config.j2
+    dest: "{{ agent_admin_dossier }}/.ssh/config"
+    owner: "{{ agent_admin_utilisateur }}"
+    group: "{{ agent_admin_utilisateur }}"
+    mode: "0600"
+
+- name: Afficher la clé publique de l'agent (à déclarer dans l'inventaire, agent_admin_cle_publique)
+  ansible.builtin.debug:
+    msg: "{{ agent_admin_cle.public_key }} {{ agent_admin_cle.comment }}"
+
+# --- Consignes et autorisations de Claude Code --------------------------------------------------------
+
+- name: Déposer les consignes de l'agent (CLAUDE.md)
+  ansible.builtin.copy:
+    src: "{{ agent_admin_consignes }}"
+    dest: "{{ agent_admin_dossier }}/.claude/CLAUDE.md"
+    owner: "{{ agent_admin_utilisateur }}"
+    group: "{{ agent_admin_utilisateur }}"
+    mode: "0600"
+  when: agent_admin_consignes | length > 0
+
+- name: Déposer les autorisations de Claude Code (tout ce qui écrit demande l'accord de l'administrateur)
+  ansible.builtin.template:
+    src: settings.json.j2
+    dest: "{{ agent_admin_dossier }}/.claude/settings.json"
+    owner: "{{ agent_admin_utilisateur }}"
+    group: "{{ agent_admin_utilisateur }}"
+    mode: "0600"
+
+- name: Déposer le relevé d'état du homelab (lecture seule)
+  ansible.builtin.template:
+    src: homelab-etat.sh.j2
+    dest: /usr/local/bin/homelab-etat
+    mode: "0755"
+
+# --- Notifications (ntfy) -----------------------------------------------------------------------------
+
+- name: Lire le jeton ntfy de l'agent
+  ansible.builtin.stat:
+    path: "{{ agent_admin_dossier }}/.config/homelab/ntfy.token"
+  register: agent_admin_jeton_ntfy
+
+- name: Créer le jeton ntfy de l'agent (compte « {{ agent_admin_ntfy.ecrivain }} », écriture seule)
+  ansible.builtin.command:
+    cmd: "docker compose exec -T ntfy ntfy token add --label=agent-admin {{ agent_admin_ntfy.ecrivain }}"
+    chdir: "{{ agent_admin_ntfy.dossier }}"
+  delegate_to: "{{ agent_admin_ntfy.hote }}"
+  register: agent_admin_nouveau_jeton
+  when: not agent_admin_jeton_ntfy.stat.exists
+  changed_when: true
+  no_log: true
+
+- name: Enregistrer le jeton ntfy de l'agent
+  ansible.builtin.copy:
+    content: "{{ agent_admin_nouveau_jeton.stdout | regex_search('tk_[A-Za-z0-9]+') }}\n"
+    dest: "{{ agent_admin_dossier }}/.config/homelab/ntfy.token"
+    owner: "{{ agent_admin_utilisateur }}"
+    group: "{{ agent_admin_utilisateur }}"
+    mode: "0600"
+  when: not agent_admin_jeton_ntfy.stat.exists
+  no_log: true
+
+# --- Session Remote Control et bilan quotidien ----------------------------------------------------------
+
+- name: Déposer le lanceur de la session Remote Control et le bilan quotidien
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { src: agent-session.sh.j2, dest: /usr/local/bin/agent-session, mode: "0755" }
+    - { src: agent-bilan.sh.j2, dest: /usr/local/bin/agent-bilan, mode: "0755" }
+    - { src: agent-session.service.j2, dest: /etc/systemd/system/agent-session.service, mode: "0644" }
+    - { src: agent-bilan.service.j2, dest: /etc/systemd/system/agent-bilan.service, mode: "0644" }
+    - { src: agent-bilan.timer.j2, dest: /etc/systemd/system/agent-bilan.timer, mode: "0644" }
+  loop_control:
+    label: "{{ item.dest }}"
+  register: agent_admin_unites
+
+- name: Recharger systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: agent_admin_unites is changed
+
+# La session ne démarre qu'une fois Claude Code connecté au compte (fichier d'identifiants présent) : la première
+# connexion et l'activation de Remote Control se font à la main (runbook).
+- name: Vérifier que Claude Code est connecté au compte
+  ansible.builtin.stat:
+    path: "{{ agent_admin_dossier }}/.claude/.credentials.json"
+  register: agent_admin_connecte
+
+- name: Activer la session Remote Control et le bilan quotidien
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: [agent-session.service, agent-bilan.timer]
+  when: agent_admin_connecte.stat.exists

@@ -1,0 +1,21 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Agent d'administration : session Claude Code pilotable à distance (Remote Control)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=forking
+User={{ agent_admin_utilisateur }}
+Environment=HOME={{ agent_admin_dossier }}
+Environment=PATH={{ agent_admin_dossier }}/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=LC_ALL=C.UTF-8
+# Chemins des clés pour scripts/tofu.sh (déposé par scripts/agent-installer.sh du dépôt privé).
+EnvironmentFile=-{{ agent_admin_dossier }}/.config/homelab/environnement
+ExecStart=/usr/bin/tmux new-session -d -s agent /usr/local/bin/agent-session
+ExecStop=/usr/bin/tmux kill-session -t agent
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
