@@ -17,7 +17,9 @@ services:
       - --certificatesresolvers.letsencrypt.acme.email={{ proxy_email_acme }}
       - --certificatesresolvers.letsencrypt.acme.storage=/certificats/acme.json
       - --certificatesresolvers.letsencrypt.acme.dnschallenge.provider=cloudflare
-      - --certificatesresolvers.letsencrypt.acme.dnschallenge.resolvers=1.1.1.1:53,9.9.9.9:53
+      # Résolveurs de Cloudflare (hébergeur de la zone) seulement : Quad9 répond REFUSED à notre adresse depuis
+      # novembre 2026, et lego abandonne au premier refus (certificat interne expiré le 25/12).
+      - --certificatesresolvers.letsencrypt.acme.dnschallenge.resolvers=1.1.1.1:53,1.0.0.1:53
 {% endif %}
       - --providers.file.directory=/dynamique
       - --providers.file.watch=true

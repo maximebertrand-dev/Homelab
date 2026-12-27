@@ -37,6 +37,9 @@ services:
 
       # Certificats Let's Encrypt par challenge HTTP : aucun jeton DNS sur cette machine exposée.
       AUTO_LETS_ENCRYPT: "yes"
+      # Oublier les certificats des sites retirés : leur renouvellement échouait chaque nuit, la tâche finissait en
+      # erreur et le WAF ne rechargeait jamais les certificats renouvelés des autres sites (expirés le 25/12).
+      LETS_ENCRYPT_CLEAR_OLD_CERTS: "yes"
       AUTO_REDIRECT_HTTP_TO_HTTPS: "yes"
       HTTP3: "yes"
 
