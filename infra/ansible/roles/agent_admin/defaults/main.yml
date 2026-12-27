@@ -7,7 +7,7 @@ agent_admin_dossier: "/home/{{ agent_admin_utilisateur }}"
 agent_admin_depot: "{{ agent_admin_dossier }}/Homelab/Homelab-interne"
 agent_admin_nom_session: "Admin homelab"
 
-agent_admin_paquets: [git, tmux, rsync, jq, curl, unzip, age, python3-venv, openssh-client]
+agent_admin_paquets: [git, tmux, rsync, jq, curl, unzip, age, python3-venv, python3-packaging, openssh-client]
 
 # Outils du homelab, mêmes versions que sur le poste d'administration, empreintes vérifiées (SHA-256 publiés).
 agent_admin_tofu_version: "1.12.6"
