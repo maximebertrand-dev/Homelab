@@ -4,7 +4,7 @@
 # (en mode serveur, Claude Code abandonne après une dizaine de minutes sans réseau).
 cd "{{ agent_admin_depot }}" 2>/dev/null || cd "{{ agent_admin_dossier }}" || exit 1
 while true; do
-  "{{ agent_admin_dossier }}/.local/bin/claude" remote-control --name "{{ agent_admin_nom_session }}"
+  "{{ agent_admin_dossier }}/.local/bin/claude" remote-control --name "{{ agent_admin_nom_session }}" --spawn=same-dir
   code=$?
   echo "$(date '+%F %T') session arrêtée (code $code), relance dans 30 s"
   sleep 30
