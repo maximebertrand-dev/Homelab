@@ -86,13 +86,18 @@
     state: restarted
   when: nextcloud_php is changed
 
-- name: Attendre la fin de l'installation de Nextcloud
+# Après un changement de version, le conteneur met à niveau Nextcloud au démarrage (≈ 1 min) : tant que ce n'est
+# pas fini, occ refuse les autres commandes (« require upgrade », échec du déploiement du 27/12).
+- name: Attendre la fin de l'installation ou de la mise à niveau de Nextcloud
   ansible.builtin.command:
     cmd: docker compose exec -T -u www-data app php occ status --output=json
     chdir: "{{ nextcloud_dossier }}"
   register: nextcloud_statut
-  until: nextcloud_statut.rc == 0 and (nextcloud_statut.stdout | from_json).installed | default(false)
-  retries: 30
+  until: >-
+    nextcloud_statut.rc == 0
+    and (nextcloud_statut.stdout | from_json).installed | default(false)
+    and not ((nextcloud_statut.stdout | from_json).needsDbUpgrade | default(false))
+  retries: 60
   delay: 10
   changed_when: false
 

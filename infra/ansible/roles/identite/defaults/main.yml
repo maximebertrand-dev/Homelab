@@ -1,5 +1,5 @@
 identite_dossier: /opt/piles/identite
-identite_image_lldap: lldap/lldap:v0.6.3-debian
+identite_image_lldap: lldap/lldap:v0.6.4-debian
 identite_image_authelia: authelia/authelia:4.39.28
 identite_image_valkey: valkey/valkey:9.1.2-alpine
 identite_image_comptes: python:3.14.7-alpine3.24
