@@ -44,12 +44,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install ansible-core ansible-lint yamllint
+      # Mêmes versions que sur la VM d'administration (agent_admin_pip). Le paquet « ansible » contient les collections
+      # de requirements.yml, aux mêmes versions : galaxy.ansible.com, en panne (503) les 27 et 28/12, n'est plus sollicité.
+      - run: pip install ansible==14.4.0 ansible-core==2.21.4 ansible-lint==26.9.0 yamllint==1.38.0
       - run: yamllint .
       - working-directory: infra/ansible
-        run: |
-          ansible-galaxy collection install -r requirements.yml
-          ansible-lint
+        run: ansible-lint --offline
 
   docs:
     name: Documentation
