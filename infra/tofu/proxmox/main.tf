@@ -32,10 +32,13 @@ resource "proxmox_virtual_environment_vm" "vm" {
   cpu {
     cores = each.value.coeurs
     type  = "host"
+    limit = each.value.limite_cpu
+    units = each.value.poids_cpu
   }
 
   memory {
     dedicated = each.value.memoire_mo
+    floating  = each.value.memoire_min_mo
   }
 
   operating_system {
@@ -56,6 +59,37 @@ resource "proxmox_virtual_environment_vm" "vm" {
     discard      = "on"
     iothread     = true
     ssd          = true
+
+    dynamic "speed" {
+      for_each = each.value.debit_disque_mo[*]
+      content {
+        read  = speed.value
+        write = speed.value
+      }
+    }
+  }
+
+  # Disque de travail séparé (données reconstructibles ou volumineuses), exclu des exports vzdump.
+  dynamic "disk" {
+    for_each = each.value.disque_travail_go[*]
+    content {
+      datastore_id = var.stockage_vm
+      interface    = "scsi1"
+      size         = disk.value
+      file_format  = "raw"
+      discard      = "on"
+      iothread     = true
+      ssd          = true
+      backup       = false
+
+      dynamic "speed" {
+        for_each = each.value.debit_disque_mo[*]
+        content {
+          read  = speed.value
+          write = speed.value
+        }
+      }
+    }
   }
 
   network_device {
@@ -104,7 +138,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
 
     user_account {
       username = var.utilisateur
-      keys     = var.cles_ssh
+      keys     = concat(var.cles_ssh, each.value.cles_ssh)
     }
   }
 

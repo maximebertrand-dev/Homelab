@@ -80,6 +80,13 @@ variable "vms" {
     delai       = optional(number, 15) # secondes d'attente avant la VM suivante
     creer       = optional(bool, true) # false : décrite mais pas créée
     demarrer    = optional(bool, true)
+    # Réglages des VM secondaires, pour qu'elles s'effacent devant les services (défauts : aucun effet).
+    memoire_min_mo    = optional(number, 0)        # ballooning : plancher quand l'hôte manque de mémoire (0 = désactivé)
+    limite_cpu        = optional(number, 0)        # plafond en cœurs (0 = aucun)
+    poids_cpu         = optional(number)           # part de processeur en cas de concurrence (défaut de Proxmox : 100)
+    debit_disque_mo   = optional(number)           # plafond de lecture et d'écriture par disque, en Mo/s
+    disque_travail_go = optional(number)           # second disque, exclu des exports
+    cles_ssh          = optional(list(string), []) # clés publiques propres à cette VM, en plus de var.cles_ssh
   }))
 
   validation {
