@@ -429,7 +429,7 @@
         (hyperviseur_allumages.keys() | map('int') | list)
   register: hyperviseur_allumages_effaces
 
-- name: Recharger systemd après l'effacement d'allumages
+- name: Recharger systemd après l'effacement d'allumages  # noqa: no-handler
   ansible.builtin.systemd_service:
     daemon_reload: true
   when: hyperviseur_allumages_effaces is changed

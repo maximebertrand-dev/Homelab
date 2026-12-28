@@ -83,7 +83,8 @@
   register: agent_admin_codex_unite
   notify: Relancer Codex
 
-- name: Recharger systemd pour Codex
+# Avant l'activation plus bas : un handler passerait trop tard.
+- name: Recharger systemd pour Codex  # noqa: no-handler
   ansible.builtin.systemd_service:
     daemon_reload: true
   when: agent_admin_codex_unite is changed
