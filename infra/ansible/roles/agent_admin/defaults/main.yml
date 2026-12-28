@@ -34,3 +34,11 @@ agent_admin_supervision: mon01
 # Machines lues par le relevé d'état (SSH) : toutes les VM de la plateforme et l'hyperviseur.
 agent_admin_machines: "{{ groups['plateforme'] | difference([inventory_hostname]) }}"
 agent_admin_hyperviseur: "{{ groups['hyperviseurs'][0] }}"
+
+# Codex CLI (OpenAI), second agent sur le même compte : piloté depuis l'appli ChatGPT (« codex remote-control », encore
+# expérimental sous Linux). Même périmètre que Claude Code ; garde-fous imposés par /etc/codex/requirements.toml.
+agent_admin_codex_actif: false
+agent_admin_codex_version: "0.180.0"
+agent_admin_codex_sha256: 5e71d014a798f154f0bf569f7b3b580b6506ddc3981fadbe8c7947c9bb8ea008
+# Fichiers que les commandes de Codex ne peuvent pas lire dans son bac à sable (secrets, clés, identifiants).
+agent_admin_codex_interdits: [.config/sops, .config/homelab, .git-credentials, .ssh/id_ed25519, .claude/.credentials.json, .codex/auth.json]

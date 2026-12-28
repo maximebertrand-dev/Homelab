@@ -195,3 +195,11 @@
     enabled: true
   loop: [agent-session.service, agent-bilan.timer]
   when: agent_admin_connecte.stat.exists
+
+# --- Codex, second agent ----------------------------------------------------------------------------------
+
+- name: Installer Codex
+  ansible.builtin.include_tasks:
+    file: codex.yml
+    apply: { tags: [agent_admin] }
+  when: agent_admin_codex_actif | bool

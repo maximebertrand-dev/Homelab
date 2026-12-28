@@ -1,0 +1,101 @@
+# Codex CLI. Reste à l'administrateur : la connexion à son compte ChatGPT (codex login --device-auth) et l'association
+# du téléphone (codex remote-control pair).
+- name: Installer bubblewrap (bac à sable de Codex)
+  ansible.builtin.apt:
+    name: bubblewrap
+    state: present
+
+- name: Créer les dossiers de Codex
+  ansible.builtin.file:
+    path: "{{ item.chemin }}"
+    state: directory
+    owner: "{{ item.compte }}"
+    group: "{{ item.compte }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { chemin: /etc/codex, compte: root, mode: "0755" }
+    - { chemin: "/opt/codex-{{ agent_admin_codex_version }}", compte: root, mode: "0755" }
+    - { chemin: "{{ agent_admin_dossier }}/.codex", compte: "{{ agent_admin_utilisateur }}", mode: "0700" }
+  loop_control:
+    label: "{{ item.chemin }}"
+
+- name: Télécharger Codex (empreinte vérifiée)
+  ansible.builtin.get_url:
+    url: "https://github.com/openai/codex/releases/download/rust-v{{ agent_admin_codex_version }}/codex-x86_64-unknown-linux-musl.tar.gz"
+    dest: "/var/cache/codex_{{ agent_admin_codex_version }}.tar.gz"
+    checksum: "sha256:{{ agent_admin_codex_sha256 }}"
+    mode: "0644"
+
+- name: Extraire Codex
+  ansible.builtin.unarchive:
+    src: "/var/cache/codex_{{ agent_admin_codex_version }}.tar.gz"
+    dest: "/opt/codex-{{ agent_admin_codex_version }}"
+    remote_src: true
+    owner: root
+    group: root
+    creates: "/opt/codex-{{ agent_admin_codex_version }}/codex-x86_64-unknown-linux-musl"
+
+- name: Rendre la commande codex disponible
+  ansible.builtin.file:
+    src: "/opt/codex-{{ agent_admin_codex_version }}/codex-x86_64-unknown-linux-musl"
+    dest: /usr/local/bin/codex
+    state: link
+
+- name: Déposer les garde-fous imposés à Codex (non modifiables par l'agent)
+  ansible.builtin.template:
+    src: codex-requirements.toml.j2
+    dest: /etc/codex/requirements.toml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Relancer Codex
+
+- name: Déposer les réglages par défaut de Codex
+  ansible.builtin.template:
+    src: codex-config.toml.j2
+    dest: /etc/codex/config.toml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Relancer Codex
+
+- name: Déposer les consignes de Codex (AGENTS.md, tirées de celles de l'agent)
+  ansible.builtin.copy:
+    content: |
+      # Consignes de Codex
+
+      Ces consignes valent pour toi, Codex, second agent d'administration : là où elles parlent de Claude, d'une session
+      ou de l'appli Claude, lis Codex et l'appli ChatGPT. Claude travaille aussi sur ces dépôts et ces machines : relis
+      l'état avant d'agir. Termine tes commits par `Co-Authored-By: Codex <noreply@openai.com>`, jamais par Claude.
+
+      {{ lookup('ansible.builtin.file', agent_admin_consignes) }}
+    dest: "{{ agent_admin_dossier }}/.codex/AGENTS.md"
+    owner: "{{ agent_admin_utilisateur }}"
+    group: "{{ agent_admin_utilisateur }}"
+    mode: "0600"
+  when: agent_admin_consignes | length > 0
+
+- name: Déposer le service d'accès à distance de Codex
+  ansible.builtin.template:
+    src: codex-session.service.j2
+    dest: /etc/systemd/system/codex-session.service
+    mode: "0644"
+  register: agent_admin_codex_unite
+  notify: Relancer Codex
+
+- name: Recharger systemd pour Codex
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: agent_admin_codex_unite is changed
+
+- name: Vérifier que Codex est connecté au compte
+  ansible.builtin.stat:
+    path: "{{ agent_admin_dossier }}/.codex/auth.json"
+  register: agent_admin_codex_connecte
+
+- name: Activer l'accès à distance de Codex
+  ansible.builtin.systemd_service:
+    name: codex-session.service
+    state: started
+    enabled: true
+  when: agent_admin_codex_connecte.stat.exists

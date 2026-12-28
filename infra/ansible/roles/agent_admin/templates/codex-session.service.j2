@@ -1,0 +1,19 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Agent d'administration : Codex pilotable à distance (appli ChatGPT)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User={{ agent_admin_utilisateur }}
+WorkingDirectory={{ agent_admin_depot }}
+Environment=HOME={{ agent_admin_dossier }}
+Environment=PATH={{ agent_admin_dossier }}/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=LC_ALL=C.UTF-8
+EnvironmentFile=-{{ agent_admin_dossier }}/.config/homelab/environnement
+ExecStart=/usr/local/bin/codex remote-control --no-daemon
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

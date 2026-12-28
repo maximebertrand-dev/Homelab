@@ -50,3 +50,12 @@ Option 3, sur une petite VM dédiée (2 Go, prise sur la mémoire d'une VM retir
   action, accès SSH limités à l'adresse de la VM, journaux de la VM centralisés comme les autres.
 - La session et le bilan consomment l'abonnement Claude de l'administrateur (un bilan par jour, peu coûteux).
 - En mode serveur, Claude Code s'arrête après une dizaine de minutes sans réseau : un lanceur le relance.
+
+## Complément du 28/12/2026 : un second agent, Codex
+
+À la demande de l'administrateur, Codex CLI (OpenAI) est installé sur la même VM et sous le même compte, avec le même
+périmètre. Il se pilote depuis l'appli ChatGPT (`codex remote-control`, encore expérimental sous Linux). Ses garde-fous
+sont imposés par un fichier système qu'il ne peut pas modifier (`/etc/codex/requirements.toml`) : bac à sable en lecture
+seule et sans réseau, accord humain pour en sortir, secrets et clés illisibles dans le bac à sable. Limite : une commande
+approuvée s'exécute hors du bac à sable, avec tous les droits de l'agent. Le compte ChatGPT de l'administrateur donne
+donc lui aussi la main sur le homelab : double authentification requise.

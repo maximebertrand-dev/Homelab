@@ -50,3 +50,12 @@ Option 3, on a small dedicated VM (2 GB, taken from the memory of a retired VM),
   access limited to the VM's address, the VM's logs centralised like the others.
 - The session and the report use the administrator's Claude subscription (one report a day, cheap).
 - In server mode, Claude Code stops after about ten minutes without network: a launcher restarts it.
+
+## Addendum, 28 December 2026: a second agent, Codex
+
+At the administrator's request, Codex CLI (OpenAI) is installed on the same VM and under the same account, with the
+same scope. It is driven from the ChatGPT app (`codex remote-control`, still experimental on Linux). Its safeguards are
+enforced by a system file it cannot modify (`/etc/codex/requirements.toml`): read-only sandbox without network, human
+approval to leave it, secrets and keys unreadable inside the sandbox. Limit: an approved command runs outside the
+sandbox, with all the agent's rights. The administrator's ChatGPT account therefore also gives control over the homelab:
+two-factor authentication is required.

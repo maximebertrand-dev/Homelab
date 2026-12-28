@@ -1,0 +1,5 @@
+- name: Relancer Codex
+  ansible.builtin.systemd_service:
+    name: codex-session.service
+    state: restarted
+  when: agent_admin_codex_connecte.stat.exists

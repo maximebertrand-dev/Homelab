@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+approval_policy = "on-request"
+sandbox_mode = "read-only"
+# Version figée et vérifiée par Ansible.
+check_for_update_on_startup = false
+cli_auth_credentials_store = "file"
+
+[projects."{{ agent_admin_depot }}"]
+trust_level = "trusted"

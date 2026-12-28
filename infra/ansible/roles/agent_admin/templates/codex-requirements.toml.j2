@@ -1,0 +1,14 @@
+# {{ ansible_managed }}
+# Garde-fous imposés à Codex : ni l'agent, ni sa configuration, ni le téléphone ne peuvent les relâcher.
+# Accord humain obligatoire pour sortir du bac à sable (réseau, SSH, écriture), jamais de relecture automatique.
+allowed_approval_policies = ["on-request", "untrusted"]
+allowed_approvals_reviewers = ["user"]
+allowed_sandbox_modes = ["read-only"]
+allowed_login_methods = ["chatgpt"]
+
+[permissions.filesystem]
+deny_read = [
+{% for chemin in agent_admin_codex_interdits %}
+  "{{ agent_admin_dossier }}/{{ chemin }}",
+{% endfor %}
+]
