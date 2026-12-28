@@ -52,6 +52,7 @@
     name: "{{ agent_admin_pip }}"
     virtualenv: "{{ agent_admin_dossier }}/.local/share/homelab/venv"
     virtualenv_command: python3 -m venv
+  become: true
   become_user: "{{ agent_admin_utilisateur }}"
 
 - name: Rendre les outils Python accessibles à l'agent
@@ -79,6 +80,7 @@
     cmd: set -o pipefail && curl -fsSL https://claude.ai/install.sh | bash
     executable: /bin/bash
     creates: "{{ agent_admin_dossier }}/.local/bin/claude"
+  become: true
   become_user: "{{ agent_admin_utilisateur }}"
   environment:
     HOME: "{{ agent_admin_dossier }}"
@@ -139,7 +141,7 @@
     path: "{{ agent_admin_dossier }}/.config/homelab/ntfy.token"
   register: agent_admin_jeton_ntfy
 
-- name: Créer le jeton ntfy de l'agent (compte « {{ agent_admin_ntfy.ecrivain }} », écriture seule)
+- name: "Créer le jeton ntfy de l'agent, en écriture seule : compte {{ agent_admin_ntfy.ecrivain }}"
   ansible.builtin.command:
     cmd: "docker compose exec -T ntfy ntfy token add --label=agent-admin {{ agent_admin_ntfy.ecrivain }}"
     chdir: "{{ agent_admin_ntfy.dossier }}"
@@ -176,7 +178,8 @@
     label: "{{ item.dest }}"
   register: agent_admin_unites
 
-- name: Recharger systemd
+# Avant l'activation plus bas : un handler passerait trop tard.
+- name: Recharger systemd  # noqa: no-handler
   ansible.builtin.systemd_service:
     daemon_reload: true
   when: agent_admin_unites is changed
