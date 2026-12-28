@@ -167,3 +167,8 @@
       SystemMaxUse=500M
     mode: "0644"
   notify: Redémarrer journald
+
+- name: Fichier d'échange (pics de mémoire)
+  ansible.builtin.import_tasks: echange.yml
+  when: common_echange_mo | int > 0
+  tags: [echange]

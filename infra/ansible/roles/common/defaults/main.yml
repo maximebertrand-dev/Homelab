@@ -20,6 +20,8 @@ common_paquets:
   - unattended-upgrades
   - apt-listchanges
   - needrestart
+# Fichier d'échange (Mo), 0 = aucun : amortit un pic de mémoire bref au lieu de laisser le noyau tuer un processus.
+common_echange_mo: 0
 # Paquets propres à une machine, en plus de la liste commune (ex. rsync, tmux).
 common_paquets_supplementaires: []
 # Clés SSH supplémentaires autorisées pour le compte de connexion d'Ansible, limitées à une adresse source

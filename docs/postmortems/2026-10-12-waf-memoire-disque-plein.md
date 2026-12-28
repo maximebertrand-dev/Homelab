@@ -64,7 +64,8 @@ et la correction a attendu le signalement des utilisateurs.
 - [x] `/remote.php/dav/files/` ajouté aux chemins d'envoi du drive : ni ModSecurity ni AppSec. Restent appliqués :
   filtrage par pays, limite de débit, bannissements de CrowdSec et authentification de l'application.
 - [x] Nettoyage toutes les heures des fichiers d'envoi abandonnés : plus de 2 h, ouverts par aucun processus.
-- [ ] ~~Mémoire de la VM du WAF portée à 3 Go~~ : non retenue, la VM reste à 2 Go (28/12/2026).
+- [ ] ~~Mémoire de la VM du WAF portée à 3 Go~~ : non retenue, la VM reste à 2 Go, avec 1 Go
+  d'échange pour amortir les pics (28/12/2026).
 - [x] Notifier les processus tués faute de mémoire, au lieu de les afficher seulement (28/12/2026).
 - [x] Règle retenue : tout chemin par lequel une application envoie des fichiers est déclaré comme chemin d'envoi,
   vérifié dans ses journaux d'accès, pas seulement dans sa documentation.

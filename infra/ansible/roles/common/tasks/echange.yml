@@ -1,0 +1,28 @@
+- name: Créer le fichier d'échange
+  ansible.builtin.shell: |
+    set -e
+    umask 077
+    fallocate -l {{ common_echange_mo | int }}M /swapfile.nouveau
+    /usr/sbin/mkswap /swapfile.nouveau
+    mv /swapfile.nouveau /swapfile
+  args:
+    creates: /swapfile
+
+- name: Déclarer le fichier d'échange
+  ansible.posix.mount:
+    src: /swapfile
+    path: none
+    fstype: swap
+    opts: sw
+    state: present
+
+- name: Activer le fichier d'échange
+  ansible.builtin.command: /usr/sbin/swapon /swapfile
+  when: ansible_swaptotal_mb | int == 0
+  changed_when: true
+
+- name: Réserver l'échange aux vrais manques de mémoire
+  ansible.posix.sysctl:
+    name: vm.swappiness
+    value: "10"
+    sysctl_file: /etc/sysctl.d/60-echange.conf
