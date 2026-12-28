@@ -5,6 +5,7 @@
 - name: Charger les secrets (SOPS ou coffre OpenBao, selon secrets_source)
   hosts: plateforme
   gather_facts: false
+  tags: always
   roles:
     - secrets
 
@@ -45,7 +46,7 @@
   become: true
   roles:
     - montages
-    - immich
+    - { role: immich, tags: [immich] }
     - nextcloud
 
 # NetBox et Semaphore retirés le 13/11 (mémoire de l'hyperviseur) : svc01 ne porte plus que le proxy interne.
@@ -59,7 +60,7 @@
   hosts: adm01
   become: true
   roles:
-    - agent_admin
+    - { role: agent_admin, tags: [agent_admin] }
 
 - name: Supervision (Prometheus, Alertmanager, Grafana, ntfy)
   hosts: mon01

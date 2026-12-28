@@ -9,6 +9,7 @@ services:
       - ${UPLOAD_LOCATION}:/data
       - /etc/localtime:/etc/localtime:ro
       - ./immich.json:/config/immich.json:ro   # adaptation : configuration versionnée
+      - server-cache:/cache   # adaptation : volume Docker ; données recréées au besoin (demandé par la v4)
     env_file: .env
     ports:
       - "2283:2283"   # joignable uniquement depuis le WAF (filtré par OPNsense)
@@ -57,3 +58,4 @@ services:
 
 volumes:
   model-cache:
+  server-cache:
