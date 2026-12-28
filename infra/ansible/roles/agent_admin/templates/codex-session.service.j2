@@ -11,7 +11,8 @@ Environment=HOME={{ agent_admin_dossier }}
 Environment=PATH={{ agent_admin_dossier }}/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=LC_ALL=C.UTF-8
 EnvironmentFile=-{{ agent_admin_dossier }}/.config/homelab/environnement
-ExecStart=/usr/local/bin/codex remote-control --no-daemon
+# Écoute sur la prise locale que « codex remote-control pair » utilise ; pas de démon qui se met à jour seul.
+ExecStart=/usr/local/bin/codex app-server --remote-control --listen unix://
 Restart=always
 RestartSec=30
 
