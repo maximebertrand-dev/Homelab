@@ -160,6 +160,7 @@ groups:
           resume: "{{ $labels.instance }} : mémoire saturée"
           description: "Plus de 92 % de la mémoire utilisée depuis 10 minutes."
       # Pics trop brefs pour MemoireSaturee : le noyau tue un processus puis la mémoire redescend (WAF, 28-30/09).
+      # Avertissement, mais notifié sur le téléphone (route dédiée dans alertmanager.yml.j2).
       - alert: ProcessusTuesFauteDeMemoire
         expr: increase(node_vmstat_oom_kill[15m]) > 0
         labels: { severite: avertissement }
@@ -234,7 +235,7 @@ groups:
 
   # Mises à jour et veille de sécurité. Gravité « veille » : e-mail + téléphone (rappel chaque semaine tant que ce
   # n'est pas fait, puis « résolu »), jamais de SMS ni d'affichage sur le NOC (visible par la famille).
-  # Marche à suivre : docs/runbooks/mises-a-jour.md (annoncer, puis « Mettre à jour le parc » dans Semaphore).
+  # Marche à suivre : docs/runbooks/mises-a-jour.md (annoncer.yml, puis mises-a-jour.yml).
   - name: mises_a_jour
     rules:
       - alert: VeilleActionSecurite
@@ -249,14 +250,14 @@ groups:
         labels: { severite: veille }
         annotations:
           resume: "{{ $labels.instance }} : {{ $value }} mise(s) à jour de sécurité en attente"
-          description: "Les mises à jour automatiques ne les ont pas installées depuis plus d'un jour : lancer « Mettre à jour le parc »."
+          description: "Les mises à jour automatiques ne les ont pas installées depuis plus d'un jour : lancer mises-a-jour.yml."
       - alert: PaquetsProxmoxEnAttente
         expr: homelab_apt_mises_a_jour{origine="proxmox"} > 0
         for: 3d
         labels: { severite: veille }
         annotations:
           resume: "{{ $labels.instance }} : {{ $value }} paquet(s) Proxmox en attente"
-          description: "Paquets Proxmox jamais installés automatiquement : « Mettre à jour le parc » avec hyperviseur=oui."
+          description: "Paquets Proxmox jamais installés automatiquement : mises-a-jour.yml avec hyperviseur=oui."
       - alert: RedemarrageEnAttente
         expr: (homelab_redemarrage_requis == 1) or (homelab_noyau_a_jour == 0)
         for: 3d

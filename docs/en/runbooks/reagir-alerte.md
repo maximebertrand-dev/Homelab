@@ -18,7 +18,7 @@ Rules: `infra/ansible/roles/supervision/files/alertes.yml`. Monitoring choices:
 | Severity | Destination | Reminder |
 |---|---|---|
 | critical | email + priority phone notification (ntfy) + NOC | every 6 h while it lasts, then a resolution message |
-| warning | NOC (and Grafana) | — |
+| warning | NOC (and Grafana); `ProcessusTuesFauteDeMemoire` also sends a notification | — (12 h for that one) |
 | security | email + notification, one per machine | every 12 h |
 | watch (updates, known vulnerabilities) | email + notification, grouped | every week |
 | info | low-priority notification | once a day |
@@ -45,9 +45,9 @@ first.
 | `CarteGraphiqueAbsente` | `nvidia-smi` in the applications VM; `dkms status` (module to rebuild after a new kernel); broken card: remove the applications' card request to fall back to the processor ([ADR 0024](../adr/0024-carte-graphique.md)) |
 | `CarteGraphiqueChaude` | `nvidia-smi -q -d TEMPERATURE,PERFORMANCE`; server airflow, dust, the card's fan |
 | `MemoireSaturee`, `ProcessusTuesFauteDeMemoire`, `ProcesseurSature` | `docker stats` to find the container; `journalctl -k \| grep -i oom`; revisit the VM's resources if it lasts |
-| `CertificatBientotExpire`, `CertificatExpireImminent` | Renewal logs (HTTP-01 on the WAF, DNS-01 on the internal proxy) |
+| `CertificatBientotExpire`, `CertificatExpireImminent` | Renewal logs (HTTP-01 on the WAF, DNS-01 on the internal proxy). Certificate renewed but the old one still served: the WAF reloads nothing if a single renewal fails ([example](../postmortems/2026-12-25-certificats-expires.md)) |
 | `Sauvegarde…` | [Backup runbook](sauvegardes.md): on-demand check (`verifier-sauvegarde.yml`) |
-| `MiseAJourEchouee`, `PaquetsSecuriteEnAttente`, `RedemarrageEnAttente` | The update's log on the machine; rerun with `mises-a-jour.yml` from the admin workstation |
+| `MiseAJourEchouee`, `PaquetsSecuriteEnAttente`, `RedemarrageEnAttente` | The update's log on the machine; rerun with `mises-a-jour.yml` ([update runbook](mises-a-jour.md)) |
 | `CourrielsEnEchec`, `CourrielsReleveImpossible` | The email relay's console (activity, bounces); check the domain's SPF, DKIM and DMARC |
 | `OutilInterneIndisponible`, `CibleDeCollecteInjoignable` | `docker compose ps` and the logs of the service concerned |
 | `JournauxNonRecus` | On the machine: `systemctl status systemd-journal-upload`; on the monitoring side: the VictoriaLogs container |

@@ -63,7 +63,7 @@ report it.
 - [x] `/remote.php/dav/files/` added to the drive's upload paths: neither ModSecurity nor AppSec. Still applied:
   country filtering, rate limiting, CrowdSec bans and the application's own authentication.
 - [x] Hourly cleanup of abandoned upload files: older than 2 hours, open by no process.
-- [ ] WAF VM memory raised to 3 GB.
-- [ ] Notify on processes killed for lack of memory, instead of only showing them: decision pending.
+- [ ] ~~WAF VM memory raised to 3 GB~~: not adopted, the VM stays at 2 GB (28/12/2026).
+- [x] Notify on processes killed for lack of memory, instead of only showing them (28/12/2026).
 - [x] Rule adopted: every path through which an application uploads files is declared as an upload path, checked in
   its access logs, not only in its documentation.

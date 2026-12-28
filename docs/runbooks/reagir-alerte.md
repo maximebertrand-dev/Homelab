@@ -19,7 +19,7 @@ Règles : `infra/ansible/roles/supervision/files/alertes.yml`. Choix de la super
 | Gravité | Destination | Rappel |
 |---|---|---|
 | critique | e-mail + notification prioritaire sur le téléphone (ntfy) + NOC | toutes les 6 h tant que ça dure, puis un message de fin |
-| avertissement | NOC (et Grafana) | — |
+| avertissement | NOC (et Grafana) ; `ProcessusTuesFauteDeMemoire` envoie aussi une notification | — (12 h pour celle-ci) |
 | sécurité | e-mail + notification, une par machine | toutes les 12 h |
 | veille (mises à jour, failles connues) | e-mail + notification, regroupées | chaque semaine |
 | info | notification discrète | une fois par jour |
@@ -46,9 +46,9 @@ critique d'abord.
 | `CarteGraphiqueAbsente` | `nvidia-smi` dans la VM des applications ; `dkms status` (module à reconstruire après un nouveau noyau) ; carte en panne : retirer la demande de carte des applications pour repartir sur le processeur ([ADR 0024](../adr/0024-carte-graphique.md)) |
 | `CarteGraphiqueChaude` | `nvidia-smi -q -d TEMPERATURE,PERFORMANCE` ; flux d'air du serveur, poussière, ventilateur de la carte |
 | `MemoireSaturee`, `ProcessusTuesFauteDeMemoire`, `ProcesseurSature` | `docker stats` pour trouver le conteneur ; `journalctl -k \| grep -i oom` ; revoir les ressources de la VM si c'est durable |
-| `CertificatBientotExpire`, `CertificatExpireImminent` | Journaux du renouvellement (HTTP-01 sur le WAF, DNS-01 sur le proxy interne) |
+| `CertificatBientotExpire`, `CertificatExpireImminent` | Journaux du renouvellement (HTTP-01 sur le WAF, DNS-01 sur le proxy interne). Certificat renouvelé mais ancien encore servi : le WAF ne recharge rien si un seul renouvellement échoue ([exemple](../postmortems/2026-12-25-certificats-expires.md)) |
 | `Sauvegarde…` | [Runbook des sauvegardes](sauvegardes.md) : contrôle à la demande (`verifier-sauvegarde.yml`) |
-| `MiseAJourEchouee`, `PaquetsSecuriteEnAttente`, `RedemarrageEnAttente` | Journal de la mise à jour sur la machine ; relancer avec `mises-a-jour.yml` depuis le poste d'administration |
+| `MiseAJourEchouee`, `PaquetsSecuriteEnAttente`, `RedemarrageEnAttente` | Journal de la mise à jour sur la machine ; relancer avec `mises-a-jour.yml` ([runbook des mises à jour](mises-a-jour.md)) |
 | `CourrielsEnEchec`, `CourrielsReleveImpossible` | Console du relais d'e-mails (activité, rejets) ; vérifier SPF, DKIM et DMARC du domaine |
 | `OutilInterneIndisponible`, `CibleDeCollecteInjoignable` | `docker compose ps` et journaux du service concerné |
 | `JournauxNonRecus` | Sur la machine : `systemctl status systemd-journal-upload` ; côté supervision : le conteneur VictoriaLogs |
