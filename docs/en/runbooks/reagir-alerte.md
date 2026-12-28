@@ -24,9 +24,11 @@ Rules: `infra/ansible/roles/supervision/files/alertes.yml`. Monitoring choices:
 | info | low-priority notification | once a day |
 | admin (rules from the private repository) | email + notification, never on the NOC | every 12 h, then a resolution message |
 
-**Since 30/11/2026, alerts are no longer sent by email** (`supervision_alertes_email: false`): everything arrives on
-the phone (ntfy) and on the NOC. Set the variable back to `true` and redeploy `mon01` to get emails again: the
-destination address is still configured.
+**Here, only critical alerts are also sent by email** (`supervision_emails_gravites: [critique]`); the other
+severities only reach the phone and the NOC. All emails had been off since 30/11/2026, and the
+[certificate outage](../postmortems/2026-12-25-certificats-expires.md) showed that a second channel was needed: ntfy is
+published through the WAF, email does not depend on it. One message per alert type, repeated once a day. To turn
+everything off: `supervision_alertes_email: false`, then redeploy `mon01`.
 
 An active critical alert silences the warnings of the same machine (inhibition rule): deal with the critical one
 first.

@@ -44,6 +44,12 @@ supervision_email_alertes: ""
 supervision_alertes_email: true
 # Calculé : e-mails envoyés seulement s'ils sont voulus et qu'une adresse est donnée.
 supervision_envoyer_emails: "{{ supervision_alertes_email | bool and supervision_email_alertes | length > 0 }}"
+# Gravités envoyées aussi par e-mail. Ex. ['critique'] : un second canal pour les pannes, sans dépendre du WAF qui
+# publie ntfy.
+supervision_emails_gravites: [critique, securite, admin, veille]
+# E-mails critiques regroupés par type d'alerte (une panne touche souvent dix sites d'un coup) et rappelés moins
+# souvent que sur le téléphone.
+supervision_emails_critiques_rappel: 24h
 supervision_ntfy_sujet: homelab-alertes
 supervision_noc_url: "https://noc.{{ domaine_public }}"
 # Grafana : exploration détaillée des métriques, outil interne (VPN) derrière le proxy de svc01.

@@ -1,6 +1,7 @@
 # {{ ansible_managed }}
-# Alertes critiques : {% if supervision_envoyer_emails | bool %}e-mail + {% endif %}notification sur téléphone (ntfy){% if supervision_sms_free.cle is defined %} + SMS (Free Mobile){% endif %}.
-# Avertissements : affichés sur le NOC seulement, sauf ProcessusTuesFauteDeMemoire, notifié aussi. « admin » : {% if supervision_envoyer_emails | bool %}e-mail + {% endif %}téléphone, hors NOC (sujets réservés
+{% set emails = supervision_emails_gravites if supervision_envoyer_emails | bool else [] %}
+# Alertes critiques : {% if 'critique' in emails %}e-mail + {% endif %}notification sur téléphone (ntfy){% if supervision_sms_free.cle is defined %} + SMS (Free Mobile){% endif %}.
+# Avertissements : affichés sur le NOC seulement, sauf ProcessusTuesFauteDeMemoire, notifié aussi. « admin » : {% if 'admin' in emails %}e-mail + {% endif %}téléphone, hors NOC (sujets réservés
 # à l'administrateur).{{ '' if supervision_envoyer_emails | bool else ' Envoi des e-mails désactivé (supervision_alertes_email: false).' }}
 global:
   smtp_smarthost: "{{ supervision_smtp.serveur }}:587"
@@ -16,6 +17,17 @@ route:
   group_interval: 5m
   repeat_interval: 6h
   routes:
+{% if 'critique' in emails %}
+    # E-mail : un message par type d'alerte, avec la liste des machines et services touchés. « continue » : la même
+    # alerte suit aussi la route suivante (téléphone).
+    - matchers: ['severite="critique"']
+      receiver: critique-email
+      group_by: [alertname]
+      group_wait: 2m
+      group_interval: 30m
+      repeat_interval: {{ supervision_emails_critiques_rappel }}
+      continue: true
+{% endif %}
     - matchers: ['severite="critique"']
       receiver: critique
     # Processus tué faute de mémoire : signe avant-coureur d'une panne (WAF, 12/10), notifié tout de suite, et
@@ -51,14 +63,15 @@ route:
 
 receivers:
   - name: noc
-  - name: critique
-{% if supervision_envoyer_emails | bool %}
+{% if 'critique' in emails %}
+  - name: critique-email
     email_configs:
       - to: "{{ supervision_email_alertes }}"
         send_resolved: true
         headers:
-          Subject: '{{ '{{' }} if eq .Status "firing" {{ '}}' }}[ALERTE]{{ '{{' }} else {{ '}}' }}[RÉSOLU]{{ '{{' }} end {{ '}}' }} {{ '{{' }} .CommonLabels.alertname {{ '}}' }} — {{ '{{' }} .CommonLabels.instance {{ '}}' }}'
+          Subject: '{{ '{{' }} if eq .Status "firing" {{ '}}' }}[ALERTE]{{ '{{' }} else {{ '}}' }}[RÉSOLU]{{ '{{' }} end {{ '}}' }} {{ '{{' }} .CommonLabels.alertname {{ '}}' }} ({{ '{{' }} len .Alerts {{ '}}' }})'
 {% endif %}
+  - name: critique
     webhook_configs:
       # Relais « ntfy-relais » : message mis en forme en français, plusieurs essais (le modèle intégré à ntfy a un
       # délai de 100 ms, parfois dépassé ici : notifications perdues le 29/09).
@@ -71,7 +84,7 @@ receivers:
 {% endif %}
 
   - name: veille
-{% if supervision_envoyer_emails | bool %}
+{% if 'veille' in emails %}
     email_configs:
       - to: "{{ supervision_email_alertes }}"
         send_resolved: true
@@ -85,7 +98,7 @@ receivers:
         send_resolved: false
 
   - name: securite
-{% if supervision_envoyer_emails | bool %}
+{% if 'securite' in emails %}
     email_configs:
       - to: "{{ supervision_email_alertes }}"
         send_resolved: true
@@ -99,7 +112,7 @@ receivers:
         send_resolved: false
 
   - name: admin
-{% if supervision_envoyer_emails | bool %}
+{% if 'admin' in emails %}
     email_configs:
       - to: "{{ supervision_email_alertes }}"
         send_resolved: true

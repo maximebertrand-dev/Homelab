@@ -66,5 +66,5 @@ téléphone ne pouvait sans doute plus recevoir les rappels (déduction, non vé
   ([ADR 0026](../adr/0026-agent-administration.md)).
 - [ ] Alerter quand le certificat servi n'est pas le dernier renouvelé, sans attendre l'approche de l'expiration.
 - [ ] Fiabiliser l'accès de la supervision au WAF.
-- [ ] Prévoir un second canal pour les alertes critiques, indépendant du WAF : décision à prendre (e-mails à
-  réactiver, ou SMS, dont le relais est écrit mais pas activé).
+- [x] Second canal pour les alertes critiques, indépendant du WAF : e-mails réactivés pour cette seule gravité, un par
+  type d'alerte et par jour (28/12/2026).

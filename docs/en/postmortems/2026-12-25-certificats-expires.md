@@ -65,5 +65,5 @@ verified).
   ([ADR 0026](../adr/0026-agent-administration.md)).
 - [ ] Alert when the certificate served is not the latest one renewed, without waiting for expiry to come close.
 - [ ] Make monitoring's access to the WAF more reliable.
-- [ ] Provide a second channel for critical alerts, independent of the WAF: decision pending (turn emails back on, or
-  SMS, whose relay is written but not enabled).
+- [x] Second channel for critical alerts, independent of the WAF: emails turned back on for that severity only, one per
+  alert type per day (28/12/2026).
