@@ -71,7 +71,7 @@ when the WAF restarted, was enough to bring everything down.
   lowest point on the WAF.
 - [x] Streaming uploads straight through was tried, then removed the same evening: an interrupted upload reached the
   application truncated (400). nginx keeps buffering to disk, which costs no memory.
-- [ ] WAF VM memory raised to 3 GB (described in OpenTofu, to be applied with the next VM resizing).
+- [ ] ~~WAF VM memory raised to 3 GB~~: not adopted, the VM stays at 2 GB (28/12/2026).
 
 **Option ruled out**: capping ModSecurity's inspection (`SecRequestBodyLimit` with `ProcessPartial`). ModSecurity's
 nginx connector reads back into memory any body that went through a temporary file (`msc_request_body_from_file`):

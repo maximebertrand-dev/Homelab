@@ -71,8 +71,7 @@ synchronisation du téléphone, plus le pic de mémoire au redémarrage du WAF, 
   au plus bas sur le WAF.
 - [x] Transmission « au fil de l'eau » des envois essayée puis retirée le soir même : un envoi interrompu arrivait
   tronqué chez l'application (400). nginx garde la mise en tampon sur disque, qui ne coûte pas de mémoire.
-- [ ] Mémoire de la VM du WAF portée à 3 Go (décrite dans OpenTofu, à appliquer avec le prochain redimensionnement
-  des VM).
+- [ ] ~~Mémoire de la VM du WAF portée à 3 Go~~ : non retenue, la VM reste à 2 Go (28/12/2026).
 
 **Piste écartée** : plafonner l'inspection de ModSecurity (`SecRequestBodyLimit` avec `ProcessPartial`). Le
 connecteur nginx de ModSecurity relit en mémoire tout corps passé par un fichier temporaire

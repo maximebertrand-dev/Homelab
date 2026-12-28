@@ -62,7 +62,7 @@ flowchart LR
 
 ## Decisions worth reading
 
-The [23 ADRs](docs/en/adr/) record the context, the options considered, the decision and its consequences. A few that
+The [26 ADRs](docs/en/adr/) record the context, the options considered, the decision and its consequences. A few that
 show the trade-offs best:
 
 - [ADR 0008](docs/en/adr/0008-exposition-directe-waf.md): exposing services directly behind a WAF rather than
@@ -77,13 +77,15 @@ show the trade-offs best:
 ## Operations
 
 - **Runbooks** used in practice: [responding to an alert](docs/en/runbooks/reagir-alerte.md),
+  [updating the fleet](docs/en/runbooks/mises-a-jour.md),
   [verifying and restoring backups](docs/en/runbooks/sauvegardes.md) (with an honest list of what has and has not been
   tested yet).
 - **Post-mortems** of real incidents: a WAF running out of memory on large uploads and a CrowdSec outage
   ([30/09](docs/en/postmortems/2026-09-30-coupures-du-waf.md)), a security test that banned my own household
   ([29/09](docs/en/postmortems/2026-09-29-maison-bannie-par-le-waf.md)), a backup cut by the hosting provider's
   maintenance ([01/10](docs/en/postmortems/2026-10-01-sauvegarde-maintenance-hebergeur.md)), and the same WAF running out
-  of memory on a phone's automatic backup, then out of disk ([12/10](docs/en/postmortems/2026-10-12-waf-memoire-disque-plein.md)).
+  of memory on a phone's automatic backup, then out of disk ([12/10](docs/en/postmortems/2026-10-12-waf-memoire-disque-plein.md)), and certificates that expired
+  for two days at Christmas ([25/12](docs/en/postmortems/2026-12-25-certificats-expires.md)).
 - **Journal**: the [build log](docs/en/journal/), step by step.
 
 ## Repository layout
@@ -122,6 +124,9 @@ assistant) works with me in two roles: as an **adviser** (options and trade-offs
 choice is fragile) and as a **supervised executor**: it drafts most of the code and documentation and runs commands
 under my approval, and most commits carry a `Co-Authored-By: Claude` trailer. Changes to production firewall rules,
 VM sizing, the WAF and secrets are applied by me from a reviewed plan.
+
+Since December 2026, Claude Code and Codex (OpenAI) also run on a small dedicated VM that I drive from my phone: they
+propose, and I approve every change ([ADR 0026](docs/en/adr/0026-agent-administration.md)).
 
 The guardrails, what the assistant sees of the family's data, and the outages it caused are described on the
 [AI in this project](https://maximebertrand.net/en/ai/) page.
